@@ -6,7 +6,7 @@ settings:
 
 overrides:
   '@fastify/swagger-ui>@fastify/static': 10.1.7
-  fast-json-stringify@7.0.1>fast-uri: 4.2.3
+  fast-json-stringify@7.0.1>fast-uri: 4.2.4
   mocha>serialize-javascript: 7.1.4
   auth0>uuid: 14.0.3
   eslint-plugin-better-mutation>lodash: 4.18.1
@@ -7247,6 +7247,7 @@ packages:
   argon2@0.45.1:
     resolution: {integrity: sha512-skm+/WCjkGqCQxF7FG1LuZXM5yvbFjgbfiCGsud2oLgaDhh6b6dbH0b1EkghbM+xx4Bj8Ape+KKgixoIlWZicQ==}
     engines: {node: '>=16.17.0'}
+    deprecated: This version has a bug in hash encoding and generates invalid hashes, please update to v0.45.2 or later
 
   argparse@2.0.1:
     resolution: {integrity: sha512-8+9WqebbFzpX9OR+Wa6O29asIogeRMzcGtAINdpMHHyAg10f05aSFVBbcEqGf/PXw1EjAZ+q2/bEBg3DvurK3Q==}
