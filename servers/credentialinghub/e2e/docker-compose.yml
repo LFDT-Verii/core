@@ -54,7 +54,7 @@ services:
       - 13002:3000
 
   webhook-receiver:
-    image: node:24.22.3-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530
+    image: node:26.14.0-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389
     init: true
     command: node /webhook-receiver/webhook-receiver.js
     volumes:
