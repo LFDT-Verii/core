@@ -955,5 +955,65 @@ describe('signatoriesController', () => {
         updatedAt: expect.any(Date),
       });
     });
+
+    it('should send emails naming the inviter after the accepted invitation was deleted', async () => {
+      const inviterOrganization = await persistOrganization();
+      const invitation = await persistInvitation({
+        inviterOrganization,
+        deletedAt: new Date(),
+      });
+      const organization = await persistOrganization({
+        invitationId: new ObjectId(invitation._id),
+      });
+      const signatoryStatus = await persistSignatoryStatus({
+        organization,
+        events: [
+          {
+            state: SignatoryEventStatus.LINK_SENT,
+            timestamp: subDays(8)(new Date()),
+          },
+        ],
+      });
+      await originalSendReminders(
+        sendEmailToSignatoryForOrganizationApproval,
+        testContext,
+      );
+
+      expect(mockSESSendEmail.mock.calls.map((call) => call.arguments)).toEqual(
+        [[expectedSignatoryReminderEmail(inviterOrganization, organization)]],
+      );
+      const signatoryStatusDb = await signatoryStatusRepo.findOne({
+        filter: {
+          _id: new ObjectId(signatoryStatus._id),
+        },
+      });
+      expect(signatoryStatusDb).toEqual({
+        _id: expect.any(ObjectId),
+        organizationDid: organization.didDoc.id,
+        organizationId: new ObjectId(organization._id),
+        events: [
+          {
+            state: SignatoryEventStatus.LINK_SENT,
+            timestamp: expect.any(Date),
+          },
+          {
+            state: SignatoryEventStatus.LINK_SENT,
+            timestamp: expect.any(Date),
+          },
+        ],
+        authCodes: [
+          {
+            code: '12345',
+            timestamp: expect.any(Date),
+          },
+          {
+            code: expect.stringMatching(NANO_ID_FORMAT),
+            timestamp: expect.any(Date),
+          },
+        ],
+        createdAt: expect.any(Date),
+        updatedAt: expect.any(Date),
+      });
+    });
   });
 });
