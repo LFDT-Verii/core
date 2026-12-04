@@ -8,8 +8,13 @@ import { userEvent } from '@testing-library/user-event';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { QueryClient } from '@tanstack/react-query';
 import { useLocation } from 'react-router';
-import { CoreAdminContext, ResourceContextProvider, TestMemoryRouter } from 'ra-core';
-import { memoryStore, testDataProvider } from 'react-admin';
+import {
+  CoreAdminContext,
+  memoryStore,
+  ResourceContextProvider,
+  TestMemoryRouter,
+  testDataProvider,
+} from 'react-admin';
 
 import { AuthContext } from '@/utils/auth/AuthContext.js';
 import { ConfigContext } from '@/utils/ConfigContext.js';
