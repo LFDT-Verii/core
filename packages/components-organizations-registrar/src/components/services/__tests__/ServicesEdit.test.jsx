@@ -3,7 +3,7 @@ import { describe, it, mock, before } from 'node:test';
 import { expect } from 'expect';
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
 
 const mockOnSave = mock.fn();
 const mockOnClose = mock.fn();

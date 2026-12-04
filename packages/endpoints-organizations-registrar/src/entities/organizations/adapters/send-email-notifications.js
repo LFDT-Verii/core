@@ -16,6 +16,7 @@
  */
 
 const { isEmpty, omitBy, isNil, map } = require('lodash/fp');
+const { ObjectId } = require('mongodb');
 const { optional } = require('@verii/common-functions');
 const { initAuth0Provisioner } = require('../../oauth');
 const {
@@ -176,8 +177,15 @@ const initSendEmailNotifications = async (initCtx) => {
     context,
     // eslint-disable-next-line complexity
   ) => {
+    // Reads the invitation even after it's deleted, so reminders still name the inviter.
     const invitation = await optional(
-      () => context.repos.invitations.findById(organization.invitationId),
+      (invitationId) =>
+        context.repos.invitations
+          .collection()
+          .findOne(
+            { _id: new ObjectId(invitationId) },
+            { projection: { inviterDid: 1 } },
+          ),
       [organization.invitationId],
     );
     const inviterOrganization = invitation?.inviterDid

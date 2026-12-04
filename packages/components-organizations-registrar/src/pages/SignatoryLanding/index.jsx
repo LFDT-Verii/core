@@ -1,7 +1,7 @@
 import { useParams, useSearchParams } from 'react-router';
 import { Box } from '@mui/material';
 
-import { useGetOne } from 'ra-core';
+import { useGetOne } from 'react-admin';
 import Loading from '@/components/Loading.jsx';
 import { dataResources } from '@/utils/remoteDataProvider.js';
 import { useSignatoryResponse } from './hooks/useSignatoryResponse.js';
