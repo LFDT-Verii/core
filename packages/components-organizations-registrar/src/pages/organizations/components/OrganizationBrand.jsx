@@ -1,8 +1,7 @@
 import React from 'react';
 import { Box } from '@mui/material';
-import { TextInput } from 'react-admin';
+import { maxLength, required, TextInput } from 'react-admin';
 import { useFormContext } from 'react-hook-form';
-import { maxLength, required } from 'ra-core';
 import CustomImageInput from '../../../components/common/CustomImageInput/index.jsx';
 
 /* eslint-disable react/prop-types */
