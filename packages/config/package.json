@@ -21,7 +21,7 @@
     "lodash": "^4.18.1"
   },
   "devDependencies": {
-    "eslint-plugin-prefer-arrow-functions": "3.10.2",
+    "eslint-plugin-prefer-arrow-functions": "4.0.0",
     "expect": "30.5.2"
   },
   "nx": {
