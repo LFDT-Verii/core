@@ -909,7 +909,7 @@ importers:
         version: 1.1.0
       '@spencejs/spence-mongo-repos':
         specifier: ^1.1.0
-        version: 1.1.0(mongodb@7.8.0)
+        version: 1.1.0(mongodb@7.9.0)
       '@typescript-eslint/eslint-plugin':
         specifier: 8.72.1
         version: 8.72.1(@typescript-eslint/parser@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3)
@@ -960,7 +960,7 @@ importers:
         version: 17.13.0
       mongodb:
         specifier: ^7.7.0
-        version: 7.8.0
+        version: 7.9.0
       prettier:
         specifier: 3.9.10
         version: 3.9.10
@@ -1095,7 +1095,7 @@ importers:
         version: 1.1.0
       '@spencejs/spence-mongo-repos':
         specifier: ^1.1.0
-        version: 1.1.0(mongodb@7.8.0)
+        version: 1.1.0(mongodb@7.9.0)
       '@verii/crypto':
         specifier: workspace:*
         version: link:../crypto
@@ -1146,7 +1146,7 @@ importers:
         version: 17.13.0
       mongodb:
         specifier: ^7.7.0
-        version: 7.8.0
+        version: 7.9.0
       nock:
         specifier: 15.0.5
         version: 15.0.5
@@ -1237,7 +1237,7 @@ importers:
         version: 1.1.0
       '@spencejs/spence-mongo-repos':
         specifier: ^1.1.0
-        version: 1.1.0(mongodb@7.8.0)
+        version: 1.1.0(mongodb@7.9.0)
       '@verii/common-functions':
         specifier: workspace:*
         version: link:../common-functions
@@ -1282,7 +1282,7 @@ importers:
         version: 17.13.0
       mongodb:
         specifier: ^7.7.0
-        version: 7.8.0
+        version: 7.9.0
       prettier:
         specifier: 3.9.10
         version: 3.9.10
@@ -1430,7 +1430,7 @@ importers:
         version: 3.1156.0
       '@spencejs/spence-mongo-repos':
         specifier: ^1.1.0
-        version: 1.1.0(mongodb@7.8.0)
+        version: 1.1.0(mongodb@7.9.0)
       '@verii/error-aggregation':
         specifier: workspace:*
         version: link:../error-aggregation
@@ -1481,7 +1481,7 @@ importers:
         version: 17.13.0
       mongodb:
         specifier: ^7.7.0
-        version: 7.8.0
+        version: 7.9.0
       nock:
         specifier: 15.0.5
         version: 15.0.5
@@ -2082,7 +2082,7 @@ importers:
     devDependencies:
       '@spencejs/spence-mongo-repos':
         specifier: ^1.1.0
-        version: 1.1.0(mongodb@7.8.0)
+        version: 1.1.0(mongodb@7.9.0)
       '@verii/config':
         specifier: workspace:*
         version: link:../config
@@ -2130,7 +2130,7 @@ importers:
         version: 0.2.0
       mongodb:
         specifier: ^7.7.0
-        version: 7.8.0
+        version: 7.9.0
       pino-test:
         specifier: ^2.0.0
         version: 2.0.0
@@ -2188,7 +2188,7 @@ importers:
         version: 17.13.0
       mongodb:
         specifier: ^7.7.0
-        version: 7.8.0
+        version: 7.9.0
       nanoid:
         specifier: ^6.0.2
         version: 6.0.2
@@ -2264,7 +2264,7 @@ importers:
     devDependencies:
       '@spencejs/spence-mongo-repos':
         specifier: ^1.1.0
-        version: 1.1.0(mongodb@7.8.0)
+        version: 1.1.0(mongodb@7.9.0)
       eslint:
         specifier: 9.39.5
         version: 9.39.5(jiti@2.7.0)
@@ -2294,7 +2294,7 @@ importers:
         version: 17.13.0
       mongodb:
         specifier: ^7.7.0
-        version: 7.8.0
+        version: 7.9.0
       prettier:
         specifier: 3.9.10
         version: 3.9.10
@@ -2501,7 +2501,7 @@ importers:
         version: 17.13.0
       mongodb:
         specifier: ^7.7.0
-        version: 7.8.0
+        version: 7.9.0
       nanoid:
         specifier: ^6.0.2
         version: 6.0.2
@@ -2797,7 +2797,7 @@ importers:
         version: 6.1.2
       '@spencejs/spence-mongo-repos':
         specifier: ^1.1.0
-        version: 1.1.0(mongodb@7.8.0)
+        version: 1.1.0(mongodb@7.9.0)
       '@verii/auth':
         specifier: workspace:*
         version: link:../../packages/auth
@@ -2897,7 +2897,7 @@ importers:
         version: 17.13.0
       migrate-mongo:
         specifier: 14.0.7
-        version: 14.0.7(mongodb@7.8.0)
+        version: 14.0.7(mongodb@7.9.0)
       nodemon:
         specifier: 3.1.14
         version: 3.1.14
@@ -3121,7 +3121,7 @@ importers:
         version: 1.1.0
       '@spencejs/spence-mongo-repos':
         specifier: ^1.1.0
-        version: 1.1.0(mongodb@7.8.0)
+        version: 1.1.0(mongodb@7.9.0)
       '@verii/auth':
         specifier: workspace:*
         version: link:../../packages/auth
@@ -3232,7 +3232,7 @@ importers:
         version: 4.18.1
       mongodb:
         specifier: ^7.7.0
-        version: 7.8.0
+        version: 7.9.0
       nanoid:
         specifier: ^6.0.2
         version: 6.0.2
@@ -3296,7 +3296,7 @@ importers:
         version: 5.10.0
       migrate-mongo:
         specifier: 14.0.7
-        version: 14.0.7(mongodb@7.8.0)
+        version: 14.0.7(mongodb@7.9.0)
       nanoid-dictionary:
         specifier: 5.0.0
         version: 5.0.0
@@ -3356,7 +3356,7 @@ importers:
         version: 1.1.0
       '@spencejs/spence-mongo-repos':
         specifier: ^1.1.0
-        version: 1.1.0(mongodb@7.8.0)
+        version: 1.1.0(mongodb@7.9.0)
       '@verii/base-contract-io':
         specifier: workspace:*
         version: link:../../packages/base-contract-io
@@ -3448,8 +3448,8 @@ importers:
         specifier: ^4.18.1
         version: 4.18.1
       mongodb:
-        specifier: 7.8.0
-        version: 7.8.0
+        specifier: 7.9.0
+        version: 7.9.0
       nanoid:
         specifier: ^6.0.2
         version: 6.0.2
@@ -3510,7 +3510,7 @@ importers:
         version: 6.1.2
       '@spencejs/spence-mongo-repos':
         specifier: ^1.1.0
-        version: 1.1.0(mongodb@7.8.0)
+        version: 1.1.0(mongodb@7.9.0)
       '@verii/common-functions':
         specifier: workspace:*
         version: link:../../packages/common-functions
@@ -3561,7 +3561,7 @@ importers:
         version: 4.18.1
       mongodb:
         specifier: ^7.7.0
-        version: 7.8.0
+        version: 7.9.0
       nanoid:
         specifier: ^6.0.2
         version: 6.0.2
@@ -3634,7 +3634,7 @@ importers:
         version: 4.18.1
       mongodb:
         specifier: ^7.7.0
-        version: 7.8.0
+        version: 7.9.0
     devDependencies:
       '@verii/tests-helpers':
         specifier: workspace:*
@@ -9666,8 +9666,8 @@ packages:
     resolution: {integrity: sha512-5I/pX3C2gPEz1EDdYMdZwBx1b/jE/f+J+KItSUJ02uQZ66bbe7kHKjv2uqCHJWaMCagem3dyfWqoAcv+XYZ6aw==}
     engines: {node: '>=20.19.0'}
 
-  mongodb@7.8.0:
-    resolution: {integrity: sha512-p2NKagbQ41+daACG/ZSvhTzeAo+DoEyWE9Cmpf/SyP3pTC43+X0mwKE/44PpKtCxp5wOxnXz+t2pXEZRSkt9Yg==}
+  mongodb@7.9.0:
+    resolution: {integrity: sha512-HfpNb8qmfmNxno+Ml5JgHn/nyshK+8xF4ESLCXedRKuGLGRyAvkjcpjk19T2Q+rqC6/FlnZKll4if21R6xs/Tg==}
     engines: {node: '>=20.19.0'}
     peerDependencies:
       '@aws-sdk/credential-providers': ^3.806.0
@@ -14287,13 +14287,13 @@ snapshots:
     dependencies:
       lodash: 4.18.1
 
-  '@spencejs/spence-mongo-repos@1.1.0(mongodb@7.8.0)':
+  '@spencejs/spence-mongo-repos@1.1.0(mongodb@7.9.0)':
     dependencies:
       '@spencejs/spence-events': 1.1.0
       fastify-plugin: 5.1.0
       http-errors: 2.0.1
       lodash: 4.18.1
-      mongodb: 7.8.0
+      mongodb: 7.9.0
 
   '@stylistic/eslint-plugin@5.10.0(eslint@9.39.5(jiti@2.7.0))':
     dependencies:
@@ -17588,11 +17588,11 @@ snapshots:
       braces: 3.0.3
       picomatch: 2.3.2
 
-  migrate-mongo@14.0.7(mongodb@7.8.0):
+  migrate-mongo@14.0.7(mongodb@7.9.0):
     dependencies:
       cli-table3: 0.6.5
       commander: 14.0.3
-      mongodb: 7.8.0
+      mongodb: 7.9.0
 
   mime-db@1.52.0: {}
 
@@ -17676,7 +17676,7 @@ snapshots:
       '@types/whatwg-url': 13.0.0
       whatwg-url: 15.1.0
 
-  mongodb@7.8.0:
+  mongodb@7.9.0:
     dependencies:
       '@mongodb-js/saslprep': 1.6.5
       bson: 7.3.4
