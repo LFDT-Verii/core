@@ -1,7 +1,5 @@
 linkWorkspacePackages: true
 overrides:
-  # Temporary: remove once @fastify/swagger-ui supports patched @fastify/static 10.x.
-  "@fastify/swagger-ui>@fastify/static": "10.1.12"
   # Temporary: remove once ethers resolves ws >=8.23.4 (GHSA-8862-65x6-997w and GHSA-25qv-j4h4-x525).
   # ethers pins ws exactly, so only an override replaces it.
   "ethers>ws": "8.23.4"
