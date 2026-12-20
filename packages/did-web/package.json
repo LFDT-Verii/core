@@ -1,6 +1,6 @@
 {
   "name": "@verii/did-web",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "did:web related functionality",
   "repository": "https://github.com/LFDT-Verii/core",
   "main": "index.js",
