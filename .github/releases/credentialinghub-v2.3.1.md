@@ -10,7 +10,7 @@
 
 The Hub pins `mongodb` exactly, so before this release an app that installed it needed an override to get the fix.
 
-The Hub also moves to Platform 1.4.2, which is built and tested with patched `ws`, `@fastify/static`, `glob`, `minimatch`, `semver` and `cross-spawn`. There are no code, configuration or migration changes.
+It also requires `@fastify/swagger-ui` 6.1.5 (CVE-2026-133273) and moves to Platform 1.4.2, which is built and tested with patched `ws`, `@fastify/static`, `@sentry/node`, `glob`, `minimatch`, `semver` and `cross-spawn`. There are no code, configuration or migration changes.
 
 ## Backward incompatibilities
 
