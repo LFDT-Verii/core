@@ -8,7 +8,7 @@ overrides:
   '@fastify/swagger-ui>@fastify/static': 10.1.7
   fast-json-stringify@7.0.1>fast-uri: 4.2.4
   mocha>serialize-javascript: 7.1.5
-  auth0>uuid: 14.0.3
+  auth0>auth0-legacy: '-'
   eslint-plugin-better-mutation>lodash: 4.18.1
 
 importers:
@@ -1380,8 +1380,8 @@ importers:
         specifier: workspace:*
         version: link:../verii-verification
       auth0:
-        specifier: 7.6.0
-        version: 7.6.0
+        specifier: ~7.11.0
+        version: 7.11.0
       bs58:
         specifier: ^6.0.0
         version: 6.0.0
@@ -7216,12 +7216,8 @@ packages:
     resolution: {integrity: sha512-0bDNnY/u6pPwHDMoF0FieU354oBi0a8rD9FcsLwzcGWbc8KS8KPIi7y+s13OlVY+gMWc/9xEMUgNE6Qm8ZllYQ==}
     engines: {node: '>=4'}
 
-  auth0@4.37.2:
-    resolution: {integrity: sha512-NRs0Qp9KsbrVIT+ysk8TOi4YbdIhtHqRl83Q6QRzncoiUjlmKr6YbyJ5TQf+UJ9Vb6iCAlQmi5MGeJ7m5iNW9Q==}
-    engines: {node: '>=18'}
-
-  auth0@7.6.0:
-    resolution: {integrity: sha512-EBkk9LgFF1d5KlpL6Zy4J13g6DJcXJgw4FOOFwMeK/EFpFOiq1ALlbVKJSg/xHbTikaxDG+htzJzwCXbrkae4Q==}
+  auth0@7.11.0:
+    resolution: {integrity: sha512-nIq6qSoJMOxU/uZnZxPasBJ1ySrraIUd6kgTXZL2NOVD6Yj4y9LqUJ7M/Ltx6AT0ogIftuEesGRQu4kwPvtwLw==}
     engines: {node: ^20.19.0 || ^22.12.0 || ^24.0.0 || ^26.0.0}
 
   autosuggest-highlight@3.3.4:
@@ -9107,9 +9103,6 @@ packages:
     resolution: {integrity: sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ==}
     hasBin: true
 
-  jose@4.15.9:
-    resolution: {integrity: sha512-1vUQX+IdDMVPj4k8kOxgUqlcK518yluMuGZwqlr44FS1ppZB/5GWh4rZG89erpOBOJjU/OBsnCVFfapsRz6nEA==}
-
   jose@5.10.0:
     resolution: {integrity: sha512-s+3Al/p9g32Iq+oqXxkW//7jk2Vig6FF1CFqzVXoTUXt2qz89YWbL+OwS17NFYEvxC35n0FKeGO2LGYSxeM2Gg==}
 
@@ -10837,9 +10830,6 @@ packages:
   undici-types@6.19.8:
     resolution: {integrity: sha512-ve2KP6f/JnbPBFyobGHuerC9g1FYGn/F8n1LWTwNxCEzd6IfqTwUQcNXgEtmmQ6DlRrC1hrSrBnCZPokRrDHjw==}
 
-  undici-types@6.29.2:
-    resolution: {integrity: sha512-5f7g0o4agPTSQhSALPZ4ucSFAbKufqiGint9wGHs1ThmH1FmEzuCzrqgRQHt5CI/IcIDEwGVU5mczLmzRTsesQ==}
-
   undici-types@7.24.6:
     resolution: {integrity: sha512-WRNW+sJgj5OBN4/0JpHFqtqzhpbnV0GuB+OozA9gCL7a993SmU+1JBZCzLNxYsbMfIeDL+lTsphD5jN5N+n0zg==}
 
@@ -10906,6 +10896,10 @@ packages:
 
   util-deprecate@1.0.2:
     resolution: {integrity: sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw==}
+
+  uuid@11.1.1:
+    resolution: {integrity: sha512-vIYxrBCC/N/K+Js3qSN88go7kIfNPssr/hHCesKCQNAjmgvYS2oqr69kIufEG+O4+PfezOH4EbIeHCfFov8ZgQ==}
+    hasBin: true
 
   uuid@14.0.3:
     resolution: {integrity: sha512-Sc5u1VVln93y1Xnz4R+CunOZc7R9LUcTmhj7Rc7Eg3HVcf7rVn2FOoa812fe0W8p3jD7xeoGSYbfqCGGH2B6xw==}
@@ -14800,17 +14794,10 @@ snapshots:
 
   attr-accept@2.2.5: {}
 
-  auth0@4.37.2:
+  auth0@7.11.0:
     dependencies:
-      jose: 4.15.9
-      undici-types: 6.29.2
-      uuid: 14.0.3
-
-  auth0@7.6.0:
-    dependencies:
-      auth0-legacy: auth0@4.37.2
       jose: 5.10.0
-      uuid: 14.0.3
+      uuid: 11.1.1
 
   autosuggest-highlight@3.3.4:
     dependencies:
@@ -17047,8 +17034,6 @@ snapshots:
 
   jiti@2.7.0: {}
 
-  jose@4.15.9: {}
-
   jose@5.10.0: {}
 
   jose@6.3.1: {}
@@ -19049,8 +19034,6 @@ snapshots:
 
   undici-types@6.19.8: {}
 
-  undici-types@6.29.2: {}
-
   undici-types@7.24.6: {}
 
   undici@5.29.0:
@@ -19128,6 +19111,8 @@ snapshots:
       punycode: 2.3.1
 
   util-deprecate@1.0.2: {}
+
+  uuid@11.1.1: {}
 
   uuid@14.0.3: {}
 

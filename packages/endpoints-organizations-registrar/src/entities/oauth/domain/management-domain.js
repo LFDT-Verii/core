@@ -17,7 +17,11 @@
 
 // auth0's ManagementClient only accepts a bare host, but local dev sets OAUTH0_DOMAIN to a URL such as http://auth0:3000
 const toManagementDomain = (domain) =>
-  domain?.replace(/^[a-z][a-z\d+.-]*:\/\//i, '').replace(/[/?#].*$/, '');
+  domain
+    ?.replace(/[\t\n\r]/g, '')
+    .trim()
+    .replace(/^[a-z][a-z\d+.-]*:\/\//i, '')
+    .split(/[/?#]/, 1)[0];
 
 module.exports = {
   toManagementDomain,
