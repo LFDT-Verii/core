@@ -464,14 +464,14 @@ describe('DID Documents Common', () => {
     it('should generate a JsonWebKey2020 proof signed with a private JWK', () => {
       const payload = { field: 'value' };
       const proof = generateProof(payload, privateKey, 'VERIFICATION-METHOD');
-      const testProof = {
+
+      expect(proof).toEqual({
         type: signatureKeyType,
         proofPurpose: 'assertionMethod',
         created: proof.created,
         verificationMethod: 'VERIFICATION-METHOD',
-      };
-
-      expect(proof).toEqual({ ...testProof, jws: expect.any(String) });
+        jws: expect.any(String),
+      });
       expect(
         verifyPayload(payload, proof.jws, hexFromJwk(publicKey, false), proof),
       ).toEqual(true);
