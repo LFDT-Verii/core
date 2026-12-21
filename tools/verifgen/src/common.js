@@ -2,10 +2,8 @@ const console = require('console');
 const chalkModule = require('chalk');
 const fs = require('fs');
 const path = require('path');
-const { getOr } = require('lodash/fp');
 const { generateKeyPair } = require('@verii/crypto');
 const { toEthereumAddress } = require('@verii/blockchain-functions');
-const { generateProof } = require('@verii/did-doc');
 
 const templatesPath = path.resolve(__dirname, '../templates');
 const dataPath = path.resolve(__dirname, '../data');
@@ -44,12 +42,10 @@ const printError = (ex) => console.error(ex);
 const printInfo = (data) => console.info(data);
 const stringifyJson = (value) => JSON.stringify(value, null, 2);
 
-const generateDid = (controller = {}) => {
+const generateDid = () => {
   const { privateKey, publicKey } = generateKeyPair({ format: 'jwk' });
   const address = toEthereumAddress(publicKey);
   const did = `did:velocity:${address}`;
-  const proofSigningKey = getOr(privateKey, 'privateKey', controller);
-  const proofController = getOr(did, 'did.id', controller);
   const didObject = {
     '@context': [
       'https://www.w3.org/ns/did/v1',
@@ -67,12 +63,6 @@ const generateDid = (controller = {}) => {
     created: new Date().toISOString(),
     updated: new Date().toISOString(),
   };
-
-  didObject.proof = generateProof(
-    didObject,
-    proofSigningKey,
-    `${proofController}#key-1`,
-  );
 
   return { privateKey, publicKey, address, did, didObject };
 };

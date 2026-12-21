@@ -18,9 +18,6 @@ program
   .command('presentation', 'Generate a verifiable presentation', {
     executableFile: `${__dirname}/verifgen-presentation.js`,
   })
-  .command('verify', 'Verify credential or presentation', {
-    executableFile: `${__dirname}/verifgen-verify.js`,
-  })
   .command('did', 'Generate a DID', {
     executableFile: `${__dirname}/verifgen-did.js`,
   })

@@ -14,10 +14,9 @@
  * limitations under the License.
  */
 
-const EC = require('elliptic').ec;
 const crypto = require('crypto');
 const argon2 = require('argon2');
-const { flow, isString, omit } = require('lodash/fp');
+const { isString, omit } = require('lodash/fp');
 const randomNumber = require('random-number-csprng');
 const { KeyAlgorithms } = require('./constants');
 const {
@@ -25,8 +24,6 @@ const {
   hexFromJwk,
   jwkFromSecp256k1Key,
 } = require('./key-transformer');
-
-const secp256k1 = new EC('secp256k1');
 
 const generateRandomBytes = (byteLength) => crypto.randomBytes(byteLength);
 
@@ -92,57 +89,6 @@ const generateKeyPair = (options = {}) => {
   }
 
   return { privateKey, publicKey };
-};
-
-const signPayload = (payload, privateKey, options) => {
-  const key = secp256k1.keyFromPrivate(privateKey, 'hex');
-  const signedValue = prepareSignedValue(payload, options);
-
-  return key.sign(signedValue).toDER('hex');
-};
-
-const verifyPayload = (payload, signature, publicKey, options) => {
-  try {
-    const key = secp256k1.keyFromPublic(publicKey, 'hex');
-    const signedValue = prepareSignedValue(payload, options);
-
-    return key.verify(signedValue, signature);
-  } catch (error) {
-    // eslint-disable-next-line better-mutation/no-mutation
-    error.data = {
-      function: 'verifyPayload',
-      args: { payload, signature, publicKey, options },
-    };
-    throw error;
-  }
-};
-
-const prepareSignedValue = (payload, options) => {
-  const hexOptions = flow(
-    sanitizeOptions,
-    ensureStringified,
-    hashAndEncodeHex,
-  )(options);
-  const hexPayload = flow(
-    sanitizePayload,
-    ensureStringified,
-    hashAndEncodeHex,
-  )(payload);
-  return hashAndEncodeHex(`${hexOptions}${hexPayload}`);
-};
-
-const sanitizeOptions = (options) => {
-  const objOptions = !isString(options) ? options : JSON.parse(options);
-  return omit(['jws'], objOptions);
-};
-
-const sanitizePayload = (payload) => {
-  const objPayload = !isString(payload) ? payload : JSON.parse(payload);
-  return omit(['proof'], objPayload);
-};
-
-const ensureStringified = (objJson) => {
-  return isString(objJson) ? objJson : JSON.stringify(objJson);
 };
 
 const hashAndEncodeHex = (value) => {
@@ -255,8 +201,6 @@ module.exports = {
   decrypt,
   encryptBuffer,
   decryptBuffer,
-  signPayload,
-  verifyPayload,
   hashAndEncodeHex,
   signAndEncodeBase64,
   verifyBase64Signature,
