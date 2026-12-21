@@ -28,7 +28,7 @@ const {
 const { default: canonicalize } = require('canonicalize');
 
 const utf8Decoder = new TextDecoder('utf-8');
-const { flow, isPlainObject, isString, omit, split } = require('lodash/fp');
+const { flow, isString, omit, split } = require('lodash/fp');
 const { KeyAlgorithms } = require('@verii/crypto');
 const {
   setIssuedAt,
@@ -226,7 +226,16 @@ const resolveSigningAlg = (keyOrSecret, optionsAlg) =>
 // its internals), so they are serialized as jose 5 did. Anything else goes to
 // jose unchanged.
 const toJsonClaims = (payload) =>
-  isPlainObject(payload) ? toJsonValue(payload) : payload;
+  isClaimsSet(payload) ? toJsonValue(payload) : payload;
+
+// jose 6's claims-set check, which jose doesn't export.
+const isClaimsSet = (payload) => {
+  if (Object.prototype.toString.call(payload) !== '[object Object]') {
+    return false;
+  }
+  const prototype = Object.getPrototypeOf(payload);
+  return prototype === null || Object.getPrototypeOf(prototype) === null;
+};
 
 // jose 6's claim setters also refuse non-string iss, sub, jti and aud values
 // that jose 5 serialized, such as an ObjectId.
