@@ -162,8 +162,8 @@ const doDecrypt = (encrypted, secret, callback) => {
 
 // randomInt limits its range to 2^48, so 14 digits is the most it supports.
 const generateRandomNumber = async (length) => {
-  if (length > 14) {
-    throw new RangeError('length must be at most 14');
+  if (!Number.isInteger(length) || length < 1 || length > 14) {
+    throw new RangeError('length must be an integer from 1 to 14');
   }
   return crypto.randomInt(10 ** (length - 1), 10 ** length);
 };
