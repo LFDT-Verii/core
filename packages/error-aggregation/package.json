@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@verii/logger": "workspace:*",
-    "@sentry/node": "^11.9.0"
+    "@sentry/node": "^11.11.0"
   },
   "devDependencies": {
     "eslint": "9.39.5",
