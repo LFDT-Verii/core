@@ -28,7 +28,7 @@ const {
 const { default: canonicalize } = require('canonicalize');
 
 const utf8Decoder = new TextDecoder('utf-8');
-const { flow, isString, split } = require('lodash/fp');
+const { flow, isString, omit, split } = require('lodash/fp');
 const { KeyAlgorithms } = require('@verii/crypto');
 const {
   setIssuedAt,
@@ -231,9 +231,13 @@ const toKeyOrSecret = (keyOrSecret, alg) =>
     : importJWK(keyOrSecret, alg);
 
 // jose 6 refuses private keys for verification, and node:crypto rejects a
-// private JWK whose private members don't match its public ones.
+// private JWK whose private members don't match its public ones. jose 6 also
+// refuses a key whose key_ops lack verify, such as ['sign'] on a WebCrypto
+// export; jose 5 ignores key_ops, so they are dropped.
 const toVerificationKey = (keyOrSecret) =>
-  isString(keyOrSecret) ? keyOrSecret : publicJwkFromPrivateJwk(keyOrSecret);
+  isString(keyOrSecret)
+    ? keyOrSecret
+    : omit(['key_ops'], publicJwkFromPrivateJwk(keyOrSecret));
 
 module.exports = {
   deriveJwk,

@@ -14,7 +14,12 @@
  * limitations under the License.
  */
 
-const { createPrivateKey, createPublicKey, sign } = require('node:crypto');
+const {
+  createPrivateKey,
+  createPublicKey,
+  sign,
+  webcrypto,
+} = require('node:crypto');
 const { before, describe, it, mock } = require('node:test');
 const { expect } = require('expect');
 
@@ -41,7 +46,7 @@ const {
   jwkToPublicBase64Url,
   base64UrlToJwk,
 } = require('../src/core');
-const { generateDocJwt } = require('../index');
+const { generateDocJwt, publicJwkFromPrivateJwk } = require('../index');
 const jose5Fixtures = require('./fixtures/es256k-jose5.json');
 
 const es256kHeader = { typ: 'JWT', alg: 'ES256K' };
@@ -548,6 +553,25 @@ describe('JWT Tests', () => {
         });
       });
     }
+
+    it('should verify ES256 with WebCrypto JWKs whose key_ops only allow signing', async () => {
+      const { privateKey } = await webcrypto.subtle.generateKey(
+        { name: 'ECDSA', namedCurve: 'P-256' },
+        true,
+        ['sign', 'verify'],
+      );
+      const privateJwk = await webcrypto.subtle.exportKey('jwk', privateKey);
+      const publicJwk = publicJwkFromPrivateJwk(privateJwk);
+      expect(publicJwk.key_ops).toEqual(['sign']);
+      const jwt = await jwtSign(payload, privateJwk, { alg: 'ES256', iat });
+      const expected = {
+        header: { alg: 'ES256', typ: 'JWT' },
+        payload: { ...payload, iat },
+      };
+      await expect(jwtVerify(jwt, privateJwk)).resolves.toEqual(expected);
+      await expect(jwtVerify(jwt, publicJwk)).resolves.toEqual(expected);
+      await expect(jwsVerify(jwt, publicJwk)).resolves.toEqual(expected);
+    });
   });
 
   describe('jwk / base64url conversions', () => {
