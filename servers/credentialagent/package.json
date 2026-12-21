@@ -29,7 +29,7 @@
   },
   "dependencies": {
     "@fastify/autoload": "^6.5.1",
-    "@fastify/cors": "^11.3.1",
+    "@fastify/cors": "^11.4.0",
     "@fastify/helmet": "^13.2.0",
     "@fastify/routes": "^6.0.4",
     "@fastify/sensible": "^6.0.7",
@@ -69,13 +69,13 @@
     "date-fns": "^4.4.0",
     "env-var": "^7.5.0",
     "eth-url-parser": "^1.0.4",
-    "fastify": "^5.12.7",
+    "fastify": "^5.12.10",
     "fastify-plugin": "^6.0.1",
     "handlebars": "^4.7.10",
     "http-errors": "^2.0.1",
     "jsonpath-plus": "^11.2.1",
     "lodash": "^4.18.1",
-    "mongodb": "^7.7.0",
+    "mongodb": "^7.9.1",
     "nanoid": "^6.0.2",
     "nock": "15.0.5",
     "qr-image": "~3.2.0"
@@ -103,6 +103,6 @@
     "nanoid-dictionary": "5.0.0",
     "nodemon": "3.1.14",
     "prettier": "3.9.10",
-    "qs": "6.16.1"
+    "qs": "6.16.2"
   }
 }
