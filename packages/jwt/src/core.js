@@ -99,17 +99,17 @@ const jwtSign = async (
       setOptionalSubject(toJsonValue(subject)),
       setIssuedAt(iat),
     );
+    const claims = toJsonClaims(payload);
     if (isEs256kKey(alg, keyOrSecret)) {
       return await es256kSign(
-        setClaims(new UnsecuredJWT(toJsonClaims(payload))),
+        setClaims(new UnsecuredJWT(claims)),
         header,
         keyOrSecret,
       );
     }
-    return setProtectedHeader(
-      header,
-      setClaims(new SignJWT(toJsonClaims(payload))),
-    ).sign(await toKeyOrSecret(keyOrSecret, alg));
+    return setProtectedHeader(header, setClaims(new SignJWT(claims))).sign(
+      await toKeyOrSecret(keyOrSecret, alg),
+    );
   } catch (error) /* istanbul ignore next */ {
     if (['test', 'development'].includes(process.env.NODE_ENV)) {
       console.error('Error signing the payload', error);
