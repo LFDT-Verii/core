@@ -243,12 +243,16 @@ describe('Crypto tests', () => {
     it('should sign and verify an object payload', () => {
       const payload = { message: 'TEST MESSAGE' };
       const signature = signPayload(payload, privateKey);
-      expect(signature).toEqual(
-        // eslint-disable-next-line max-len
-        '304502202f13bea623e1ff6c9ca5e75ef47761e9e42f669cbe504f2b51f3ee59f407f72a022100e0ec7879886ec6333a0a17348ff1cd29dc68a1a73ac822ca0fc55f588a85b98d',
-      );
       const verifiedPayload = verifyPayload(payload, signature, publicKey);
       expect(verifiedPayload).toEqual(true);
+    });
+
+    it('should verify an object payload signature made by elliptic', () => {
+      const payload = { message: 'TEST MESSAGE' };
+      const signature =
+        // eslint-disable-next-line max-len
+        '304502202f13bea623e1ff6c9ca5e75ef47761e9e42f669cbe504f2b51f3ee59f407f72a022100e0ec7879886ec6333a0a17348ff1cd29dc68a1a73ac822ca0fc55f588a85b98d';
+      expect(verifyPayload(payload, signature, publicKey)).toEqual(true);
     });
 
     it('should sign and fail to verify an object payload', () => {

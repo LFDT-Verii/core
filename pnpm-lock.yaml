@@ -802,9 +802,6 @@ importers:
       canonicalize:
         specifier: ^5.1.0
         version: 5.1.0
-      elliptic:
-        specifier: ^6.6.1
-        version: 6.6.1
       lodash:
         specifier: ^4.18.1
         version: 4.18.1

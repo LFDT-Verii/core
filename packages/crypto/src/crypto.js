@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 
-const EC = require('elliptic').ec;
 const crypto = require('crypto');
 const argon2 = require('argon2');
 const { flow, isString, omit } = require('lodash/fp');
@@ -24,9 +23,8 @@ const {
   HEX_FORMAT,
   hexFromJwk,
   jwkFromSecp256k1Key,
+  jwkFromSecp256k1PublicKey,
 } = require('./key-transformer');
-
-const secp256k1 = new EC('secp256k1');
 
 const generateRandomBytes = (byteLength) => crypto.randomBytes(byteLength);
 
@@ -95,18 +93,29 @@ const generateKeyPair = (options = {}) => {
 };
 
 const signPayload = (payload, privateKey, options) => {
-  const key = secp256k1.keyFromPrivate(privateKey, 'hex');
+  const key = crypto.createPrivateKey({
+    key: omit(['use'], jwkFromSecp256k1Key(privateKey)),
+    format: 'jwk',
+  });
   const signedValue = prepareSignedValue(payload, options);
 
-  return key.sign(signedValue).toDER('hex');
+  return crypto.sign('sha256', signedValue, key).toString('hex');
 };
 
 const verifyPayload = (payload, signature, publicKey, options) => {
   try {
-    const key = secp256k1.keyFromPublic(publicKey, 'hex');
+    const key = crypto.createPublicKey({
+      key: omit(['use'], jwkFromSecp256k1PublicKey(publicKey)),
+      format: 'jwk',
+    });
     const signedValue = prepareSignedValue(payload, options);
 
-    return key.verify(signedValue, signature);
+    return crypto.verify(
+      'sha256',
+      signedValue,
+      key,
+      Buffer.from(signature, 'hex'),
+    );
   } catch (error) {
     // eslint-disable-next-line better-mutation/no-mutation
     error.data = {
@@ -128,7 +137,7 @@ const prepareSignedValue = (payload, options) => {
     ensureStringified,
     hashAndEncodeHex,
   )(payload);
-  return hashAndEncodeHex(`${hexOptions}${hexPayload}`);
+  return Buffer.from(`${hexOptions}${hexPayload}`);
 };
 
 const sanitizeOptions = (options) => {

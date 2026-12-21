@@ -24,8 +24,8 @@ const { toEthereumAddress } = require('@verii/blockchain-functions');
 const {
   generateKeyPair,
   hexFromJwk,
-  signPayload,
   jwkFromSecp256k1Key,
+  verifyPayload,
 } = require('@verii/crypto');
 
 const {
@@ -395,7 +395,7 @@ describe('DID Documents Common', () => {
   });
 
   describe('DID Proof Generation', () => {
-    const { privateKey } = generateKeyPair({ format: 'jwk' });
+    const { privateKey, publicKey } = generateKeyPair({ format: 'jwk' });
 
     it('should throw when payload is undefined', () => {
       const result = () =>
@@ -470,9 +470,11 @@ describe('DID Documents Common', () => {
         created: proof.created,
         verificationMethod: 'VERIFICATION-METHOD',
       };
-      const jws = signPayload(payload, hexFromJwk(privateKey), testProof);
 
-      expect(proof).toEqual({ ...testProof, jws });
+      expect(proof).toEqual({ ...testProof, jws: expect.any(String) });
+      expect(
+        verifyPayload(payload, proof.jws, hexFromJwk(publicKey, false), proof),
+      ).toEqual(true);
     });
   });
 });
