@@ -28,7 +28,7 @@ const {
 const { default: canonicalize } = require('canonicalize');
 
 const utf8Decoder = new TextDecoder('utf-8');
-const { flow, isString, omit, split } = require('lodash/fp');
+const { flow, isPlainObject, isString, omit, split } = require('lodash/fp');
 const { KeyAlgorithms } = require('@verii/crypto');
 const {
   setIssuedAt,
@@ -101,14 +101,15 @@ const jwtSign = async (
     );
     if (isEs256kKey(alg, keyOrSecret)) {
       return await es256kSign(
-        setClaims(new UnsecuredJWT(payload)),
+        setClaims(new UnsecuredJWT(toJsonClaims(payload))),
         header,
         keyOrSecret,
       );
     }
-    return setProtectedHeader(header, setClaims(new SignJWT(payload))).sign(
-      await toKeyOrSecret(keyOrSecret, alg),
-    );
+    return setProtectedHeader(
+      header,
+      setClaims(new SignJWT(toJsonClaims(payload))),
+    ).sign(await toKeyOrSecret(keyOrSecret, alg));
   } catch (error) /* istanbul ignore next */ {
     if (['test', 'development'].includes(process.env.NODE_ENV)) {
       console.error('Error signing the payload', error);
@@ -199,7 +200,7 @@ const tamperJwt = (jwt, mergeObj) => {
 
 const jwtSignSymmetric = async (payload, key, { alg = 'HS256' } = {}) => {
   const secret = new TextEncoder().encode(key);
-  const result = await new SignJWT(payload)
+  const result = await new SignJWT(toJsonClaims(payload))
     .setProtectedHeader({ alg })
     .sign(secret);
   return result;
@@ -220,6 +221,12 @@ const resolveSigningAlg = (keyOrSecret, optionsAlg) =>
       ? (optionsAlg ?? DEFAULT_SYMMETRIC_ALG)
       : (keyOrSecret.alg ?? optionsAlg ?? DEFAULT_ASYMMETRIC_ALG),
   );
+
+// jose 6 structuredClones the claims, which loses toJSON (an ObjectId signs as
+// its internals), so they are serialized as jose 5 did. Anything else goes to
+// jose unchanged.
+const toJsonClaims = (payload) =>
+  isPlainObject(payload) ? JSON.parse(JSON.stringify(payload)) : payload;
 
 // A string secret stays on jose, whose errors don't quote it as node:crypto's do.
 const isEs256kKey = (alg, keyOrSecret) =>
