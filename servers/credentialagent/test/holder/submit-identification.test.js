@@ -43,7 +43,7 @@ const { generateKeyPair } = require('@verii/crypto');
 const { VeriiProtocolVersions } = require('@verii/vc-checks');
 const { mongoDb } = require('@spencejs/spence-mongo-repos');
 const { ObjectId } = require('mongodb');
-const { decodeJwt } = require('jose');
+const { jwtDecode } = require('@verii/jwt');
 const { map, omitBy } = require('lodash/fp');
 const nock = require('../helpers/nock');
 const { ISO_DATETIME_FORMAT } = require('@verii/test-regexes');
@@ -380,7 +380,7 @@ describe('submit identification disclosure', () => {
         const dbResult = await mongoDb()
           .collection('vendorUserIdMappings')
           .findOne({ vendorUserId });
-        const { sub } = decodeJwt(response.json.token);
+        const { sub } = jwtDecode(response.json.token).payload;
         expect(dbResult).toEqual({
           _id: new ObjectId(sub),
           vendorUserId,
@@ -456,7 +456,7 @@ describe('submit identification disclosure', () => {
         const dbResult = await mongoDb()
           .collection('vendorUserIdMappings')
           .findOne({ vendorUserId });
-        const { sub } = decodeJwt(response.json.token);
+        const { sub } = jwtDecode(response.json.token).payload;
         expect(dbResult).toEqual({
           _id: new ObjectId(sub),
           vendorUserId,
@@ -909,7 +909,7 @@ describe('submit identification disclosure', () => {
         const dbResult = await mongoDb()
           .collection('vendorUserIdMappings')
           .findOne({ vendorUserId });
-        const { sub } = decodeJwt(response.json.token);
+        const { sub } = jwtDecode(response.json.token).payload;
         expect(dbResult).toEqual({
           _id: new ObjectId(sub),
           vendorUserId,
@@ -1020,7 +1020,7 @@ describe('submit identification disclosure', () => {
         const dbResult = await mongoDb()
           .collection('vendorUserIdMappings')
           .findOne({ vendorUserId });
-        const { sub } = decodeJwt(response.json.token);
+        const { sub } = jwtDecode(response.json.token).payload;
         expect(dbResult).toEqual({
           _id: new ObjectId(sub),
           vendorUserId,
@@ -1189,7 +1189,7 @@ describe('submit identification disclosure', () => {
         const dbResult = await mongoDb()
           .collection('vendorUserIdMappings')
           .findOne({ vendorUserId });
-        const { sub } = decodeJwt(response.json.token);
+        const { sub } = jwtDecode(response.json.token).payload;
         expect(dbResult).toEqual({
           _id: new ObjectId(sub),
           vendorUserId,
@@ -1260,7 +1260,7 @@ describe('submit identification disclosure', () => {
         const dbResult = await mongoDb()
           .collection('vendorUserIdMappings')
           .findOne({ vendorUserId });
-        const { sub } = decodeJwt(response.json.token);
+        const { sub } = jwtDecode(response.json.token).payload;
         expect(dbResult).toEqual({
           _id: new ObjectId(sub),
           vendorUserId,
@@ -1502,7 +1502,7 @@ describe('submit identification disclosure', () => {
         const dbResult = await mongoDb()
           .collection('vendorUserIdMappings')
           .findOne({ vendorUserId });
-        const { sub } = decodeJwt(response.json.token);
+        const { sub } = jwtDecode(response.json.token).payload;
         expect(dbResult).toEqual({
           _id: new ObjectId(sub),
           vendorUserId,
@@ -1620,7 +1620,7 @@ describe('submit identification disclosure', () => {
       const dbResult = await mongoDb()
         .collection('vendorUserIdMappings')
         .findOne({ vendorUserId });
-      const { sub } = decodeJwt(response.json.token);
+      const { sub } = jwtDecode(response.json.token).payload;
       expect(dbResult).toEqual({
         _id: new ObjectId(sub),
         vendorUserId,
@@ -1703,7 +1703,7 @@ describe('submit identification disclosure', () => {
       const dbResult = await mongoDb()
         .collection('vendorUserIdMappings')
         .findOne({ vendorUserId });
-      const { sub } = decodeJwt(response.json.token);
+      const { sub } = jwtDecode(response.json.token).payload;
       expect(dbResult).toEqual({
         _id: new ObjectId(sub),
         vendorUserId,
@@ -1821,7 +1821,7 @@ describe('submit identification disclosure', () => {
       const dbResult = await mongoDb()
         .collection('vendorUserIdMappings')
         .findOne({ vendorUserId });
-      const { sub } = decodeJwt(response.json.token);
+      const { sub } = jwtDecode(response.json.token).payload;
       expect(dbResult).toEqual({
         _id: new ObjectId(sub),
         vendorUserId,
@@ -2013,7 +2013,7 @@ describe('submit identification disclosure', () => {
       const dbResult = await mongoDb()
         .collection('vendorUserIdMappings')
         .findOne({ vendorUserId });
-      const { sub } = decodeJwt(response.json.token);
+      const { sub } = jwtDecode(response.json.token).payload;
       expect(dbResult).toEqual({
         _id: new ObjectId(sub),
         vendorUserId,
@@ -2152,7 +2152,7 @@ describe('submit identification disclosure', () => {
       const dbResult = await mongoDb()
         .collection('vendorUserIdMappings')
         .findOne({ vendorUserId });
-      const { sub } = decodeJwt(response.json.token);
+      const { sub } = jwtDecode(response.json.token).payload;
       expect(dbResult).toEqual({
         _id: new ObjectId(sub),
         vendorUserId,
@@ -2241,7 +2241,7 @@ describe('submit identification disclosure', () => {
       const dbResult = await mongoDb()
         .collection('vendorUserIdMappings')
         .findOne({ vendorUserId });
-      const { sub } = decodeJwt(response.json.token);
+      const { sub } = jwtDecode(response.json.token).payload;
       expect(dbResult).toEqual({
         _id: new ObjectId(sub),
         vendorUserId,
@@ -2332,7 +2332,7 @@ describe('submit identification disclosure', () => {
       const dbResult = await mongoDb()
         .collection('vendorUserIdMappings')
         .findOne({ vendorUserId });
-      const { sub } = decodeJwt(response.json.token);
+      const { sub } = jwtDecode(response.json.token).payload;
       expect(dbResult).toEqual({
         _id: new ObjectId(sub),
         vendorUserId,
@@ -2421,7 +2421,7 @@ describe('submit identification disclosure', () => {
       const dbResult = await mongoDb()
         .collection('vendorUserIdMappings')
         .findOne({ vendorUserId });
-      const { sub } = decodeJwt(response.json.token);
+      const { sub } = jwtDecode(response.json.token).payload;
       expect(dbResult).toEqual({
         _id: new ObjectId(sub),
         vendorUserId,
@@ -2510,7 +2510,7 @@ describe('submit identification disclosure', () => {
       const dbResult = await mongoDb()
         .collection('vendorUserIdMappings')
         .findOne({ vendorUserId });
-      const { sub } = decodeJwt(response.json.token);
+      const { sub } = jwtDecode(response.json.token).payload;
       expect(dbResult).toEqual({
         _id: new ObjectId(sub),
         vendorUserId,
@@ -2606,7 +2606,7 @@ describe('submit identification disclosure', () => {
       const dbResult = await mongoDb()
         .collection('vendorUserIdMappings')
         .findOne({ vendorUserId });
-      const { sub } = decodeJwt(response.json.token);
+      const { sub } = jwtDecode(response.json.token).payload;
       expect(dbResult).toEqual({
         _id: new ObjectId(sub),
         vendorUserId,
@@ -2782,7 +2782,7 @@ describe('submit identification disclosure', () => {
       const dbResult = await mongoDb()
         .collection('vendorUserIdMappings')
         .findOne({ vendorUserId });
-      const { sub } = decodeJwt(response.json.token);
+      const { sub } = jwtDecode(response.json.token).payload;
       expect(dbResult).toEqual({
         _id: new ObjectId(sub),
         vendorUserId,
@@ -2874,7 +2874,7 @@ describe('submit identification disclosure', () => {
       const dbResult = await mongoDb()
         .collection('vendorUserIdMappings')
         .findOne({ vendorUserId });
-      const { sub } = decodeJwt(response.json.token);
+      const { sub } = jwtDecode(response.json.token).payload;
       expect(dbResult).toEqual({
         _id: new ObjectId(sub),
         vendorUserId,
@@ -2989,7 +2989,7 @@ describe('submit identification disclosure', () => {
       const dbResult = await mongoDb()
         .collection('vendorUserIdMappings')
         .findOne({ vendorUserId });
-      const { sub } = decodeJwt(response.json.token);
+      const { sub } = jwtDecode(response.json.token).payload;
       expect(dbResult).toEqual({
         _id: new ObjectId(sub),
         vendorUserId,
@@ -3109,7 +3109,7 @@ describe('submit identification disclosure', () => {
       const dbResult = await mongoDb()
         .collection('vendorUserIdMappings')
         .findOne({ vendorUserId });
-      const { sub } = decodeJwt(response.json.token);
+      const { sub } = jwtDecode(response.json.token).payload;
       expect(sub).toEqual(existingUser._id.toString());
       expect(dbResult).toEqual({
         _id: new ObjectId(existingUser._id),
@@ -3237,7 +3237,7 @@ describe('submit identification disclosure', () => {
       const dbResult = await mongoDb()
         .collection('vendorUserIdMappings')
         .findOne({ vendorUserId });
-      const { sub } = decodeJwt(response.json.token);
+      const { sub } = jwtDecode(response.json.token).payload;
       expect(sub).toEqual(existingUser._id.toString());
       expect(dbResult).toEqual({
         _id: new ObjectId(existingUser._id),
@@ -3891,7 +3891,7 @@ describe('submit identification disclosure', () => {
       const dbResult = await mongoDb()
         .collection('vendorUserIdMappings')
         .findOne({ vendorUserId });
-      const { sub } = decodeJwt(response2.json.token);
+      const { sub } = jwtDecode(response2.json.token).payload;
       expect(dbResult).toEqual({
         _id: new ObjectId(sub),
         vendorUserId,
@@ -4003,7 +4003,7 @@ describe('submit identification disclosure', () => {
       const dbResult = await mongoDb()
         .collection('vendorUserIdMappings')
         .findOne({ vendorUserId });
-      const { sub } = decodeJwt(response2.json.token);
+      const { sub } = jwtDecode(response2.json.token).payload;
       expect(dbResult).toEqual({
         _id: new ObjectId(sub),
         vendorUserId,
@@ -4119,7 +4119,7 @@ describe('submit identification disclosure', () => {
       const dbResult = await mongoDb()
         .collection('vendorUserIdMappings')
         .findOne({ vendorUserId });
-      const { sub } = decodeJwt(response2.json.token);
+      const { sub } = jwtDecode(response2.json.token).payload;
       expect(dbResult).toEqual({
         _id: new ObjectId(sub),
         vendorUserId,
@@ -4224,7 +4224,7 @@ describe('submit identification disclosure', () => {
         const dbResult = await mongoDb()
           .collection('vendorUserIdMappings')
           .findOne({ vendorUserId });
-        const { sub } = decodeJwt(response.json.token);
+        const { sub } = jwtDecode(response.json.token).payload;
         expect(dbResult).toEqual({
           _id: new ObjectId(sub),
           vendorUserId,
@@ -4321,7 +4321,7 @@ describe('submit identification disclosure', () => {
         const dbResult = await mongoDb()
           .collection('vendorUserIdMappings')
           .findOne({ vendorUserId });
-        const { sub } = decodeJwt(response.json.token);
+        const { sub } = jwtDecode(response.json.token).payload;
         expect(dbResult).toEqual({
           _id: new ObjectId(sub),
           vendorUserId,
@@ -4568,7 +4568,7 @@ describe('submit identification disclosure', () => {
         const dbResult = await mongoDb()
           .collection('vendorUserIdMappings')
           .findOne({ vendorUserId });
-        const { sub } = decodeJwt(response.json.token);
+        const { sub } = jwtDecode(response.json.token).payload;
         expect(dbResult).toEqual({
           _id: new ObjectId(sub),
           vendorUserId,
@@ -4698,7 +4698,7 @@ describe('submit identification disclosure', () => {
         const dbResult = await mongoDb()
           .collection('vendorUserIdMappings')
           .findOne({ vendorUserId });
-        const { sub } = decodeJwt(response.json.token);
+        const { sub } = jwtDecode(response.json.token).payload;
         expect(dbResult).toEqual({
           _id: new ObjectId(sub),
           vendorUserId,
@@ -4775,7 +4775,7 @@ describe('submit identification disclosure', () => {
         const dbResult = await mongoDb()
           .collection('vendorUserIdMappings')
           .findOne({ vendorUserId });
-        const { sub } = decodeJwt(response.json.token);
+        const { sub } = jwtDecode(response.json.token).payload;
         expect(dbResult).toEqual({
           _id: new ObjectId(sub),
           vendorUserId,

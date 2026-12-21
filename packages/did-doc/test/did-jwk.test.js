@@ -18,7 +18,7 @@ const { describe, it } = require('node:test');
 const { expect } = require('expect');
 
 /* eslint-disable max-len */
-const { generateKeyPair, exportJWK } = require('jose');
+const { generateKeyPair } = require('@verii/crypto');
 
 const {
   getDidUriFromJwk,
@@ -62,16 +62,14 @@ describe('did-jwt', () => {
   });
 
   it('should be able to create ed25519 jwks', async () => {
-    const keyPair = await generateKeyPair('EdDSA', { crv: 'Ed25519' });
-    const publicKey = await exportJWK(keyPair.publicKey);
+    const { publicKey } = generateKeyPair({ type: 'ed25519', format: 'jwk' });
     expect(getDidUriFromJwk(publicKey)).toMatch(
       /did:jwk:eyJjcnYiOiJFZDI1NTE5Iiwia3.*/,
     );
   });
 
   it('should be able to create ES256 jwks', async () => {
-    const keyPair = await generateKeyPair('ES256');
-    const publicKey = await exportJWK(keyPair.publicKey);
+    const { publicKey } = generateKeyPair({ curve: 'P-256', format: 'jwk' });
     expect(getDidUriFromJwk(publicKey)).toMatch(
       /did:jwk:eyJjcnYiOiJQLTI1NiIsIm.*/,
     );

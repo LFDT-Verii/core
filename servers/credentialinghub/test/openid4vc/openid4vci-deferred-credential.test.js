@@ -43,8 +43,7 @@ const {
 
 mock.module('@verii/http-client', { namedExports: mockHttpClientModule });
 
-const { jwtDecode, jwtSign } = require('@verii/jwt');
-const { createLocalJWKSet, jwtVerify } = require('jose');
+const { jwtDecode, jwtSign, jwtVerify } = require('@verii/jwt');
 const { getUnixTime } = require('date-fns');
 const { DID_FORMAT, NANO_ID_FORMAT } = require('@verii/test-regexes');
 const { mongoify } = require('@verii/tests-helpers');
@@ -189,9 +188,8 @@ describe('openid4vc deferred credential test suite', () => {
         expect(jwksResponse.json).toEqual({
           keys: [{ kty, crv, x, y, kid, alg: expectedAlg, use: 'sig' }],
         });
-        await jwtVerify(token, createLocalJWKSet(jwksResponse.json), {
-          issuer,
-        });
+        const jwk = jwksResponse.json.keys.find((key) => key.kid === kid);
+        await jwtVerify(token, jwk, { issuer });
 
         const response = await requestDeferredIdentifier({ tenantId, token });
 
