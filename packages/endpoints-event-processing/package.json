@@ -63,7 +63,7 @@
     "ethers": "^6.17.0",
     "expect": "30.5.2",
     "globals": "17.13.0",
-    "mongodb": "^7.7.0",
+    "mongodb": "^7.9.0",
     "prettier": "3.9.10"
   }
 }
