@@ -796,9 +796,6 @@ importers:
       canonicalize:
         specifier: ^5.1.0
         version: 5.1.0
-      elliptic:
-        specifier: ^6.6.1
-        version: 6.6.1
       lodash:
         specifier: ^4.18.1
         version: 4.18.1
@@ -3872,9 +3869,6 @@ importers:
       '@verii/vc-checks':
         specifier: workspace:*
         version: link:../../packages/vc-checks
-      '@verii/verii-verification':
-        specifier: workspace:*
-        version: link:../../packages/verii-verification
       chalk:
         specifier: ~6.0.1
         version: 6.0.1
