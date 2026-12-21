@@ -252,6 +252,9 @@ describe('Crypto tests', () => {
     const signature =
       '304602210098876fc5ec888c70873e1736f9a1a3db56cce831a8bd93598a46f090954723ae' +
       '022100c09cf34488e4097cf58527c1a8c00375407365743b196720a09aecb4059664eb';
+    const yParity = Number.parseInt(publicKey.slice(-1), 16) % 2;
+    const hybridKey = `0${6 + yParity}${publicKey.slice(2)}`;
+    const wrongParityHybridKey = `0${7 - yParity}${publicKey.slice(2)}`;
 
     [
       ['an object payload without options', payload, undefined],
@@ -265,6 +268,27 @@ describe('Crypto tests', () => {
         expect(verifyPayload(input, signed, publicKey, proofOptions)).toBe(
           true,
         );
+      });
+    });
+
+    [
+      ['a private key with a trailing newline', `${privateKey}\n`],
+      ['a private key with surrounding whitespace', ` \t${privateKey} \n`],
+      ['a Buffer private key', Buffer.from(privateKey, 'hex')],
+    ].forEach(([description, key]) => {
+      it(`should sign with ${description}`, () => {
+        const signed = signPayload(payload, key, options);
+
+        expect(verifyPayload(payload, signed, publicKey, options)).toBe(true);
+      });
+    });
+
+    [
+      ['a private key with a non-hex suffix', `${privateKey}zz`],
+      ['a private key with 65 significant hex digits', `1${privateKey}`],
+    ].forEach(([description, key]) => {
+      it(`should reject signing with ${description}`, () => {
+        expect(() => signPayload(payload, key, options)).toThrow();
       });
     });
 
@@ -300,6 +324,9 @@ describe('Crypto tests', () => {
       ['an extra hex digit', { signed: `${signature}0` }],
       ['a non-hex prefix', { signed: `zz${signature}` }],
       ['an uppercase signature', { signed: signature.toUpperCase() }, true],
+      ['a Buffer public key', { key: Buffer.from(publicKey, 'hex') }, true],
+      ['a Buffer signature', { signed: Buffer.from(signature, 'hex') }, true],
+      ['a hybrid public key', { key: hybridKey }, true],
     ].forEach(
       ([
         description,
@@ -323,6 +350,7 @@ describe('Crypto tests', () => {
       ['a private key', privateKey],
       ['a non-hex key', 'not-hex'],
       ['an off-curve point', `04${'00'.repeat(64)}`],
+      ['a hybrid public key with the wrong Y parity', wrongParityHybridKey],
     ].forEach(([description, key]) => {
       it(`should throw with verification context for ${description}`, () => {
         expect(() => verifyPayload(payload, signature, key, options)).toThrow(
