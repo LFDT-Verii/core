@@ -28,7 +28,7 @@ const {
   decrypt,
   hexFromJwk,
 } = require('@verii/crypto');
-const { jwtSign, jwtVerify } = require('@verii/jwt');
+const { algFromJwk, jwtSign, jwtVerify } = require('@verii/jwt');
 const { isEmpty, omit } = require('lodash/fp');
 const kmsRepo = require('./repo');
 const { defaultRepoOptions } = require('./default-repo-options');
@@ -184,6 +184,9 @@ const initDbKms = (fastify, kmsOptions = {}) => {
         throw new Error(`Unsupported JWS algorithm ${alg}`);
       }
       const key = await loadKey(keyId);
+      if (algFromJwk(key[repoOptions.keyProp]) !== alg) {
+        throw new Error(`JWS algorithm ${alg} does not match key ${keyId}`);
+      }
       return crypto.sign('sha256', data, {
         key: key[repoOptions.keyProp],
         format: 'jwk',
