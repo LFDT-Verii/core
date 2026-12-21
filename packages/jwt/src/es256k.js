@@ -59,11 +59,7 @@ const es256kSign = async (unsecuredJwt, header, jwk) => {
 };
 
 const verifyCompactJws = async (jws, header, jwk, { algorithms }) => {
-  if (algorithms != null && !algorithms.includes(ES256K)) {
-    throw new errors.JOSEAlgNotAllowed(
-      '"alg" (Algorithm) Header Parameter value not allowed',
-    );
-  }
+  assertAlgorithmAllowed(algorithms);
   if (header.crit !== undefined) {
     throw new errors.JOSENotSupported(
       '"crit" (Critical) Header Parameter is not supported',
@@ -78,6 +74,23 @@ const verifyCompactJws = async (jws, header, jwk, { algorithms }) => {
   }
   return encodedPayload;
 };
+
+const assertAlgorithmAllowed = (algorithms) => {
+  if (algorithms === undefined) {
+    return;
+  }
+  if (!isArrayOfStrings(algorithms)) {
+    throw new TypeError('"algorithms" option must be an array of strings');
+  }
+  if (!algorithms.includes(ES256K)) {
+    throw new errors.JOSEAlgNotAllowed(
+      '"alg" (Algorithm) Header Parameter value not allowed',
+    );
+  }
+};
+
+const isArrayOfStrings = (value) =>
+  Array.isArray(value) && value.every((item) => typeof item === 'string');
 
 const secp256k1Key = (keyObject) => {
   if (keyObject.asymmetricKeyDetails?.namedCurve !== 'secp256k1') {
