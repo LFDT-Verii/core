@@ -180,8 +180,15 @@ const initDbKms = (fastify, kmsOptions = {}) => {
      * @returns {Promise<Buffer>} the signature in its JWS encoding
      */
     const signBytes = async (data, keyId, alg) => {
+      if (!['ES256', 'ES256K', 'RS256'].includes(alg)) {
+        throw new Error(`Unsupported JWS algorithm ${alg}`);
+      }
       const key = await loadKey(keyId);
-      return signWithJwk(data, key[repoOptions.keyProp], alg);
+      return crypto.sign('sha256', data, {
+        key: key[repoOptions.keyProp],
+        format: 'jwk',
+        dsaEncoding: 'ieee-p1363',
+      });
     };
 
     /**
@@ -255,30 +262,6 @@ const defaultTransformToKmsKey = (result) => {
   result._id = undefined;
   return result;
   /* eslint-enable */
-};
-
-/**
- * Signs bytes with a private JWK
- * @param {Uint8Array} data the bytes to sign
- * @param {JsonWebKey} jwk the private key
- * @param {string} alg the JWS algorithm
- * @returns {Buffer} the signature, with ECDSA as r || s like JWS
- */
-const signWithJwk = (data, jwk, alg) => {
-  const digest = JWS_ALG_DIGESTS[alg];
-  if (digest == null) {
-    throw new Error(`Unsupported JWS algorithm ${alg}`);
-  }
-  return crypto.sign(digest, data, {
-    key: crypto.createPrivateKey({ key: jwk, format: 'jwk' }),
-    dsaEncoding: 'ieee-p1363',
-  });
-};
-
-const JWS_ALG_DIGESTS = {
-  ES256: 'sha256',
-  ES256K: 'sha256',
-  RS256: 'sha256',
 };
 
 module.exports = { initDbKms };
