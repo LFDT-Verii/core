@@ -76,6 +76,19 @@ const openid4vcMetadataController = async (fastify) => {
           ),
         };
       },
+    )
+    .get(
+      '/r/:tenantId/oauth/jwks.json',
+      {
+        schema: fastify.autoSchema({
+          summary: 'Get the OpenID4VCI authorization server JWK Set',
+          operationId: 'getOpenid4vciAuthorizationServerJwks',
+        }),
+      },
+      async (req) => {
+        const openid4vcIssuer = await req.getOpenId4VciIssuer();
+        return openid4vcIssuer.getJwks();
+      },
     );
 };
 

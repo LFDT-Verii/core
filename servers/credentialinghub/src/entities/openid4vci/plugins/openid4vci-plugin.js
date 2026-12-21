@@ -282,6 +282,17 @@ const buildIssuer = async (context) => {
     pushed_authorization_request_endpoint: `${openIdOauthRoot}/par`,
   });
 
+  const getJwks = async () => ({
+    keys: [
+      {
+        ...exchangesKey.publicJwk,
+        kid: await toAccessTokenKid(exchangesKey),
+        alg: keyAlgorithmToJoseAlg(exchangesKey.algorithm),
+        use: 'sig',
+      },
+    ],
+  });
+
   const createCredentialOffer = async (offerCredentialTypes, preauthCode) => {
     const credentialConfigurationIds = map(
       toCredentialConfigurationId,
@@ -430,6 +441,7 @@ const buildIssuer = async (context) => {
     getAuthorizationServerMetadata,
     getCredentialIssuerMetadata,
     getCredentialRequest,
+    getJwks,
     getDeferredCredentialRequest,
     createDeferredCredentialResponse,
   };
