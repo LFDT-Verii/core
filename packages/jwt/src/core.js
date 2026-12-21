@@ -92,11 +92,11 @@ const jwtSign = async (
     const header = { typ: 'JWT', alg, ...options };
     const setClaims = flow(
       setOptionalNotBefore(nbf),
-      setOptionalJti(jti),
-      setOptionalIssuer(issuer),
-      setOptionalAudience(audience),
+      setOptionalJti(toJsonValue(jti)),
+      setOptionalIssuer(toJsonValue(issuer)),
+      setOptionalAudience(toJsonValue(audience)),
       setOptionalExpirationTime(exp ?? expiresIn),
-      setOptionalSubject(subject),
+      setOptionalSubject(toJsonValue(subject)),
       setIssuedAt(iat),
     );
     if (isEs256kKey(alg, keyOrSecret)) {
@@ -226,7 +226,12 @@ const resolveSigningAlg = (keyOrSecret, optionsAlg) =>
 // its internals), so they are serialized as jose 5 did. Anything else goes to
 // jose unchanged.
 const toJsonClaims = (payload) =>
-  isPlainObject(payload) ? JSON.parse(JSON.stringify(payload)) : payload;
+  isPlainObject(payload) ? toJsonValue(payload) : payload;
+
+// jose 6's claim setters also refuse non-string iss, sub, jti and aud values
+// that jose 5 serialized, such as an ObjectId.
+const toJsonValue = (value) =>
+  value == null ? value : JSON.parse(JSON.stringify(value));
 
 // A string secret stays on jose, whose errors don't quote it as node:crypto's do.
 const isEs256kKey = (alg, keyOrSecret) =>
