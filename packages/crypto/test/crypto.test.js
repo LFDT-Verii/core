@@ -224,16 +224,24 @@ describe('Crypto tests', () => {
     });
   });
   describe('generateRandomNumber', () => {
+    const sample = (length) =>
+      Promise.all(
+        Array.from({ length: 2000 }, () => generateRandomNumber(length)),
+      );
+
     const hasDigits = (number, length) =>
       Number.isInteger(number) &&
       number > 0 &&
       String(number).length === length;
 
-    [1, 6, 10, 14].forEach((length) => {
+    it('should generate every 1-digit integer from 1 to 9', async () => {
+      const results = await sample(1);
+      expect(new Set(results)).toEqual(new Set([1, 2, 3, 4, 5, 6, 7, 8, 9]));
+    });
+
+    [6, 10, 14].forEach((length) => {
       it(`should generate ${length}-digit integers`, async () => {
-        const results = await Promise.all(
-          Array.from({ length: 2000 }, () => generateRandomNumber(length)),
-        );
+        const results = await sample(length);
 
         expect(results.filter((number) => !hasDigits(number, length))).toEqual(
           [],
@@ -250,8 +258,14 @@ describe('Crypto tests', () => {
       await result;
     });
 
-    it('should reject with a RangeError for 15 digits', async () => {
-      await expect(generateRandomNumber(15)).rejects.toThrow(RangeError);
+    [
+      15, // First unsupported length.
+      16, // The upper bound exceeds Number.MAX_SAFE_INTEGER.
+      20, // Both bounds exceed Number.MAX_SAFE_INTEGER.
+    ].forEach((length) => {
+      it(`should reject with a RangeError for ${length} digits`, async () => {
+        await expect(generateRandomNumber(length)).rejects.toThrow(RangeError);
+      });
     });
   });
 
