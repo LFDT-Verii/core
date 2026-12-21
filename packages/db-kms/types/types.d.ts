@@ -65,6 +65,7 @@ export interface KMS {
     keyId: Id,
     options: Record<string, string>,
   ) => Promise<string>;
+  signBytes: (data: Uint8Array, keyId: Id, alg: string) => Promise<Buffer>;
   verifyJwt: (
     jwt: string,
     keyId: Id,
