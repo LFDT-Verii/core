@@ -3875,9 +3875,6 @@ importers:
       '@verii/vc-checks':
         specifier: workspace:*
         version: link:../../packages/vc-checks
-      '@verii/verii-verification':
-        specifier: workspace:*
-        version: link:../../packages/verii-verification
       chalk:
         specifier: ~6.0.1
         version: 6.0.1
