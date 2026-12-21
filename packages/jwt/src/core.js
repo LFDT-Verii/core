@@ -71,6 +71,12 @@ const emitDeriveJwkHexDeprecationWarning = () =>
     },
   );
 
+/**
+ * The payload must be plain JSON data: jose structured-clones it, so an
+ * ObjectId, Buffer, Decimal128 or other class instance would sign its
+ * internals. Convert them to strings or plain values first. issuer, subject
+ * and jti must be strings, and audience a string or an array of strings.
+ */
 const jwtSign = async (
   payload,
   keyOrSecret,
@@ -92,22 +98,21 @@ const jwtSign = async (
     const header = { typ: 'JWT', alg, ...options };
     const setClaims = flow(
       setOptionalNotBefore(nbf),
-      setOptionalJti(toJsonValue(jti)),
-      setOptionalIssuer(toJsonValue(issuer)),
-      setOptionalAudience(toJsonValue(audience)),
+      setOptionalJti(jti),
+      setOptionalIssuer(issuer),
+      setOptionalAudience(audience),
       setOptionalExpirationTime(exp ?? expiresIn),
-      setOptionalSubject(toJsonValue(subject)),
+      setOptionalSubject(subject),
       setIssuedAt(iat),
     );
-    const claims = toJsonClaims(payload);
     if (isEs256kKey(alg, keyOrSecret)) {
       return await es256kSign(
-        setClaims(new UnsecuredJWT(claims)),
+        setClaims(new UnsecuredJWT(payload)),
         header,
         keyOrSecret,
       );
     }
-    return setProtectedHeader(header, setClaims(new SignJWT(claims))).sign(
+    return setProtectedHeader(header, setClaims(new SignJWT(payload))).sign(
       await toKeyOrSecret(keyOrSecret, alg),
     );
   } catch (error) /* istanbul ignore next */ {
@@ -198,9 +203,12 @@ const tamperJwt = (jwt, mergeObj) => {
   return `${headerBase64}.${trimmedStr}.${signatureBase64}`;
 };
 
+/**
+ * The payload must be plain JSON data, as for jwtSign.
+ */
 const jwtSignSymmetric = async (payload, key, { alg = 'HS256' } = {}) => {
   const secret = new TextEncoder().encode(key);
-  const result = await new SignJWT(toJsonClaims(payload))
+  const result = await new SignJWT(payload)
     .setProtectedHeader({ alg })
     .sign(secret);
   return result;
@@ -221,26 +229,6 @@ const resolveSigningAlg = (keyOrSecret, optionsAlg) =>
       ? (optionsAlg ?? DEFAULT_SYMMETRIC_ALG)
       : (keyOrSecret.alg ?? optionsAlg ?? DEFAULT_ASYMMETRIC_ALG),
   );
-
-// jose 6 structuredClones the claims, which loses toJSON (an ObjectId signs as
-// its internals), so they are serialized as jose 5 did. Anything else goes to
-// jose unchanged.
-const toJsonClaims = (payload) =>
-  isClaimsSet(payload) ? toJsonValue(payload) : payload;
-
-// jose 6's claims-set check, which jose doesn't export.
-const isClaimsSet = (payload) => {
-  if (Object.prototype.toString.call(payload) !== '[object Object]') {
-    return false;
-  }
-  const prototype = Object.getPrototypeOf(payload);
-  return prototype === null || Object.getPrototypeOf(prototype) === null;
-};
-
-// jose 6's claim setters also refuse non-string iss, sub, jti and aud values
-// that jose 5 serialized, such as an ObjectId.
-const toJsonValue = (value) =>
-  value == null ? value : JSON.parse(JSON.stringify(value));
 
 // A string secret stays on jose, whose errors don't quote it as node:crypto's do.
 const isEs256kKey = (alg, keyOrSecret) =>
