@@ -305,20 +305,18 @@ const buildIssuer = async (context) => {
         proofs: isEmpty(jwtProofs) ? undefined : { jwt: jwtProofs },
       },
     });
-    if (isEmpty(credentialRequest.proofs?.jwt)) {
-      await issuer.verifyCredentialRequestJwtProof({
-        jwt: '',
-        issuerMetadata,
-      });
-    }
     await Promise.all(
-      map(async (jwt) => {
-        const { payload } = await issuer.verifyCredentialRequestJwtProof({
-          jwt,
-          issuerMetadata,
-        });
-        await verifyProofNonce(payload, openIdIssuer, context);
-      }, credentialRequest.proofs.jwt),
+      map(
+        async (jwt) => {
+          const { payload } = await issuer.verifyCredentialRequestJwtProof({
+            jwt,
+            issuerMetadata,
+          });
+          await verifyProofNonce(payload, openIdIssuer, context);
+        },
+        // Verifying an empty proof answers a missing proof with invalid_proof
+        credentialRequest.proofs?.jwt ?? [''],
+      ),
     );
     return credentialRequest;
   };
