@@ -24,6 +24,7 @@ const buildFastify = require('./helpers/build-fastify');
 const domains = [
   ['local dev URL', 'http://auth0:3000', 'https://auth0:3000'],
   ['trailing newline', 'review-auth0.test\n', 'https://review-auth0.test'],
+  ['tab', 'https://review-auth0.test\t/api/v2', 'https://review-auth0.test'],
 ];
 
 domains.forEach(([description, auth0Domain, auth0Origin]) => {
