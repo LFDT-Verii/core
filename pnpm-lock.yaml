@@ -208,8 +208,8 @@ importers:
         specifier: 30.5.2
         version: 30.5.2
       fastify:
-        specifier: ^5.12.7
-        version: 5.12.7
+        specifier: ^5.12.10
+        version: 5.12.10
       globals:
         specifier: 17.13.0
         version: 17.13.0
@@ -909,7 +909,7 @@ importers:
         version: 1.1.0
       '@spencejs/spence-mongo-repos':
         specifier: ^1.1.0
-        version: 1.1.0(mongodb@7.9.0)
+        version: 1.1.0(mongodb@7.9.1)
       '@typescript-eslint/eslint-plugin':
         specifier: 8.72.1
         version: 8.72.1(@typescript-eslint/parser@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3)
@@ -953,14 +953,14 @@ importers:
         specifier: 30.5.2
         version: 30.5.2
       fastify:
-        specifier: ^5.12.7
-        version: 5.12.7
+        specifier: ^5.12.10
+        version: 5.12.10
       globals:
         specifier: 17.13.0
         version: 17.13.0
       mongodb:
         specifier: ^7.7.0
-        version: 7.9.0
+        version: 7.9.1
       prettier:
         specifier: 3.9.10
         version: 3.9.10
@@ -1033,8 +1033,8 @@ importers:
         specifier: ^13.2.0
         version: 13.2.0
       '@fastify/multipart':
-        specifier: ^10.1.6
-        version: 10.1.6
+        specifier: ^10.1.9
+        version: 10.1.9
       '@fastify/sensible':
         specifier: ^6.0.7
         version: 6.0.7
@@ -1072,8 +1072,8 @@ importers:
         specifier: ~1.0.16
         version: 1.0.16
       fastify:
-        specifier: ^5.12.7
-        version: 5.12.7
+        specifier: ^5.12.10
+        version: 5.12.10
       fastify-plugin:
         specifier: ^6.0.1
         version: 6.0.1
@@ -1095,7 +1095,7 @@ importers:
         version: 1.1.0
       '@spencejs/spence-mongo-repos':
         specifier: ^1.1.0
-        version: 1.1.0(mongodb@7.9.0)
+        version: 1.1.0(mongodb@7.9.1)
       '@verii/crypto':
         specifier: workspace:*
         version: link:../crypto
@@ -1139,14 +1139,14 @@ importers:
         specifier: 30.5.2
         version: 30.5.2
       form-data:
-        specifier: 4.0.6
-        version: 4.0.6
+        specifier: 4.0.7
+        version: 4.0.7
       globals:
         specifier: 17.13.0
         version: 17.13.0
       mongodb:
         specifier: ^7.7.0
-        version: 7.9.0
+        version: 7.9.1
       nock:
         specifier: 15.0.5
         version: 15.0.5
@@ -1223,8 +1223,8 @@ importers:
         specifier: ^7.5.0
         version: 7.5.0
       fastify:
-        specifier: ^5.12.7
-        version: 5.12.7
+        specifier: ^5.12.10
+        version: 5.12.10
       fastify-plugin:
         specifier: ^6.0.1
         version: 6.0.1
@@ -1237,7 +1237,7 @@ importers:
         version: 1.1.0
       '@spencejs/spence-mongo-repos':
         specifier: ^1.1.0
-        version: 1.1.0(mongodb@7.9.0)
+        version: 1.1.0(mongodb@7.9.1)
       '@verii/common-functions':
         specifier: workspace:*
         version: link:../common-functions
@@ -1282,7 +1282,7 @@ importers:
         version: 17.13.0
       mongodb:
         specifier: ^7.7.0
-        version: 7.9.0
+        version: 7.9.1
       prettier:
         specifier: 3.9.10
         version: 3.9.10
@@ -1401,8 +1401,8 @@ importers:
         specifier: ^7.5.0
         version: 7.5.0
       fastify:
-        specifier: ^5.12.7
-        version: 5.12.7
+        specifier: ^5.12.10
+        version: 5.12.10
       fastify-plugin:
         specifier: ^6.0.1
         version: 6.0.1
@@ -1430,7 +1430,7 @@ importers:
         version: 3.1156.0
       '@spencejs/spence-mongo-repos':
         specifier: ^1.1.0
-        version: 1.1.0(mongodb@7.9.0)
+        version: 1.1.0(mongodb@7.9.1)
       '@verii/error-aggregation':
         specifier: workspace:*
         version: link:../error-aggregation
@@ -1481,7 +1481,7 @@ importers:
         version: 17.13.0
       mongodb:
         specifier: ^7.7.0
-        version: 7.9.0
+        version: 7.9.1
       nock:
         specifier: 15.0.5
         version: 15.0.5
@@ -1532,8 +1532,8 @@ importers:
   packages/fastify-plugins:
     dependencies:
       '@fastify/cors':
-        specifier: ^11.3.1
-        version: 11.3.1
+        specifier: ^11.4.0
+        version: 11.4.0
       '@verii/crypto':
         specifier: workspace:*
         version: link:../crypto
@@ -1590,8 +1590,8 @@ importers:
         specifier: 30.5.2
         version: 30.5.2
       fastify:
-        specifier: ^5.12.7
-        version: 5.12.7
+        specifier: ^5.12.10
+        version: 5.12.10
       globals:
         specifier: 17.13.0
         version: 17.13.0
@@ -1675,8 +1675,8 @@ importers:
         specifier: ^6.0.2
         version: 6.0.2
       undici:
-        specifier: ^7.30.1
-        version: 7.30.1
+        specifier: ^7.30.4
+        version: 7.30.4
       undici-oidc-interceptor:
         specifier: 0.9.0
         version: 0.9.0
@@ -1993,8 +1993,8 @@ importers:
         specifier: ^4.18.1
         version: 4.18.1
       qs:
-        specifier: 6.16.1
-        version: 6.16.1
+        specifier: ^6.16.2
+        version: 6.16.2
     devDependencies:
       eslint:
         specifier: 9.39.5
@@ -2082,7 +2082,7 @@ importers:
     devDependencies:
       '@spencejs/spence-mongo-repos':
         specifier: ^1.1.0
-        version: 1.1.0(mongodb@7.9.0)
+        version: 1.1.0(mongodb@7.9.1)
       '@verii/config':
         specifier: workspace:*
         version: link:../config
@@ -2120,8 +2120,8 @@ importers:
         specifier: 30.5.2
         version: 30.5.2
       fastify:
-        specifier: ^5.12.7
-        version: 5.12.7
+        specifier: ^5.12.10
+        version: 5.12.10
       globals:
         specifier: 17.13.0
         version: 17.13.0
@@ -2130,7 +2130,7 @@ importers:
         version: 0.2.0
       mongodb:
         specifier: ^7.7.0
-        version: 7.9.0
+        version: 7.9.1
       pino-test:
         specifier: ^2.0.0
         version: 2.0.0
@@ -2188,7 +2188,7 @@ importers:
         version: 17.13.0
       mongodb:
         specifier: ^7.7.0
-        version: 7.9.0
+        version: 7.9.1
       nanoid:
         specifier: ^6.0.2
         version: 6.0.2
@@ -2264,7 +2264,7 @@ importers:
     devDependencies:
       '@spencejs/spence-mongo-repos':
         specifier: ^1.1.0
-        version: 1.1.0(mongodb@7.9.0)
+        version: 1.1.0(mongodb@7.9.1)
       eslint:
         specifier: 9.39.5
         version: 9.39.5(jiti@2.7.0)
@@ -2294,7 +2294,7 @@ importers:
         version: 17.13.0
       mongodb:
         specifier: ^7.7.0
-        version: 7.9.0
+        version: 7.9.1
       prettier:
         specifier: 3.9.10
         version: 3.9.10
@@ -2348,8 +2348,8 @@ importers:
         specifier: 30.5.2
         version: 30.5.2
       fastify:
-        specifier: ^5.12.7
-        version: 5.12.7
+        specifier: ^5.12.10
+        version: 5.12.10
       globals:
         specifier: 17.13.0
         version: 17.13.0
@@ -2501,7 +2501,7 @@ importers:
         version: 17.13.0
       mongodb:
         specifier: ^7.7.0
-        version: 7.9.0
+        version: 7.9.1
       nanoid:
         specifier: ^6.0.2
         version: 6.0.2
@@ -2606,8 +2606,8 @@ importers:
         specifier: 3.9.10
         version: 3.9.10
       undici:
-        specifier: ^7.30.1
-        version: 7.30.1
+        specifier: ^7.30.4
+        version: 7.30.4
 
   packages/vnf-wallet-sdk-nodejs:
     dependencies:
@@ -2797,7 +2797,7 @@ importers:
         version: 6.1.5
       '@spencejs/spence-mongo-repos':
         specifier: ^1.1.0
-        version: 1.1.0(mongodb@7.9.0)
+        version: 1.1.0(mongodb@7.9.1)
       '@verii/auth':
         specifier: workspace:*
         version: link:../../packages/auth
@@ -2838,8 +2838,8 @@ importers:
         specifier: ^7.5.0
         version: 7.5.0
       fastify:
-        specifier: ^5.12.7
-        version: 5.12.7
+        specifier: ^5.12.10
+        version: 5.12.10
       fastify-plugin:
         specifier: ^6.0.1
         version: 6.0.1
@@ -2897,7 +2897,7 @@ importers:
         version: 17.13.0
       migrate-mongo:
         specifier: 14.0.7
-        version: 14.0.7(mongodb@7.9.0)
+        version: 14.0.7(mongodb@7.9.1)
       nodemon:
         specifier: 3.1.14
         version: 3.1.14
@@ -3005,8 +3005,8 @@ importers:
         specifier: ^6.5.1
         version: 6.5.1
       '@fastify/cors':
-        specifier: ^11.3.1
-        version: 11.3.1
+        specifier: ^11.4.0
+        version: 11.4.0
       '@verii/vc-checks':
         specifier: workspace:*
         version: link:../../packages/vc-checks
@@ -3020,8 +3020,8 @@ importers:
         specifier: ^7.5.0
         version: 7.5.0
       fastify:
-        specifier: ^5.12.7
-        version: 5.12.7
+        specifier: ^5.12.10
+        version: 5.12.10
       fastify-plugin:
         specifier: ^6.0.1
         version: 6.0.1
@@ -3093,8 +3093,8 @@ importers:
         specifier: ^6.5.1
         version: 6.5.1
       '@fastify/cors':
-        specifier: ^11.3.1
-        version: 11.3.1
+        specifier: ^11.4.0
+        version: 11.4.0
       '@fastify/helmet':
         specifier: ^13.2.0
         version: 13.2.0
@@ -3121,7 +3121,7 @@ importers:
         version: 1.1.0
       '@spencejs/spence-mongo-repos':
         specifier: ^1.1.0
-        version: 1.1.0(mongodb@7.9.0)
+        version: 1.1.0(mongodb@7.9.1)
       '@verii/auth':
         specifier: workspace:*
         version: link:../../packages/auth
@@ -3213,8 +3213,8 @@ importers:
         specifier: ^1.0.4
         version: 1.0.4
       fastify:
-        specifier: ^5.12.7
-        version: 5.12.7
+        specifier: ^5.12.10
+        version: 5.12.10
       fastify-plugin:
         specifier: ^6.0.1
         version: 6.0.1
@@ -3231,8 +3231,8 @@ importers:
         specifier: ^4.18.1
         version: 4.18.1
       mongodb:
-        specifier: ^7.7.0
-        version: 7.9.0
+        specifier: ^7.9.1
+        version: 7.9.1
       nanoid:
         specifier: ^6.0.2
         version: 6.0.2
@@ -3296,7 +3296,7 @@ importers:
         version: 5.10.0
       migrate-mongo:
         specifier: 14.0.7
-        version: 14.0.7(mongodb@7.9.0)
+        version: 14.0.7(mongodb@7.9.1)
       nanoid-dictionary:
         specifier: 5.0.0
         version: 5.0.0
@@ -3307,8 +3307,8 @@ importers:
         specifier: 3.9.10
         version: 3.9.10
       qs:
-        specifier: 6.16.1
-        version: 6.16.1
+        specifier: 6.16.2
+        version: 6.16.2
 
   servers/credentialinghub:
     dependencies:
@@ -3319,8 +3319,8 @@ importers:
         specifier: ^10.1.4
         version: 10.1.4
       '@fastify/cors':
-        specifier: ^11.3.1
-        version: 11.3.1
+        specifier: ^11.4.0
+        version: 11.4.0
       '@fastify/formbody':
         specifier: ^9.0.1
         version: 9.0.1
@@ -3356,7 +3356,7 @@ importers:
         version: 1.1.0
       '@spencejs/spence-mongo-repos':
         specifier: ^1.1.0
-        version: 1.1.0(mongodb@7.9.0)
+        version: 1.1.0(mongodb@7.9.1)
       '@verii/base-contract-io':
         specifier: workspace:*
         version: link:../../packages/base-contract-io
@@ -3433,8 +3433,8 @@ importers:
         specifier: ^1.0.4
         version: 1.0.4
       fastify:
-        specifier: ^5.12.7
-        version: 5.12.7
+        specifier: ^5.12.10
+        version: 5.12.10
       fastify-plugin:
         specifier: ^6.0.1
         version: 6.0.1
@@ -3448,8 +3448,8 @@ importers:
         specifier: ^4.18.1
         version: 4.18.1
       mongodb:
-        specifier: 7.9.0
-        version: 7.9.0
+        specifier: 7.9.1
+        version: 7.9.1
       nanoid:
         specifier: ^6.0.2
         version: 6.0.2
@@ -3485,8 +3485,8 @@ importers:
         specifier: 3.9.10
         version: 3.9.10
       qs:
-        specifier: 6.16.1
-        version: 6.16.1
+        specifier: 6.16.2
+        version: 6.16.2
 
   servers/mockvendor:
     dependencies:
@@ -3510,7 +3510,7 @@ importers:
         version: 6.1.5
       '@spencejs/spence-mongo-repos':
         specifier: ^1.1.0
-        version: 1.1.0(mongodb@7.9.0)
+        version: 1.1.0(mongodb@7.9.1)
       '@verii/common-functions':
         specifier: workspace:*
         version: link:../../packages/common-functions
@@ -3548,8 +3548,8 @@ importers:
         specifier: ^7.5.0
         version: 7.5.0
       fastify:
-        specifier: ^5.12.7
-        version: 5.12.7
+        specifier: ^5.12.10
+        version: 5.12.10
       fastify-plugin:
         specifier: ^6.0.1
         version: 6.0.1
@@ -3560,8 +3560,8 @@ importers:
         specifier: ^4.18.1
         version: 4.18.1
       mongodb:
-        specifier: ^7.7.0
-        version: 7.9.0
+        specifier: ^7.9.1
+        version: 7.9.1
       nanoid:
         specifier: ^6.0.2
         version: 6.0.2
@@ -3633,8 +3633,8 @@ importers:
         specifier: ^4.18.1
         version: 4.18.1
       mongodb:
-        specifier: ^7.7.0
-        version: 7.9.0
+        specifier: ^7.9.1
+        version: 7.9.1
     devDependencies:
       '@verii/tests-helpers':
         specifier: workspace:*
@@ -5227,14 +5227,14 @@ packages:
     resolution: {integrity: sha512-vBZP4NlzfOlerQTnba4aqZoMhE/a9HY7HRqoOPaETQcSQuWEIyZMHGfVu6w9wGtGK5fED5qRs2DteVCjOH60sA==}
     engines: {node: '>=14'}
 
-  '@fastify/busboy@3.2.4':
-    resolution: {integrity: sha512-lQS8xcXT54rdJb+wlG/Q7SMSdtkZEpLPHooSDUZyyZm9LJD7X1kONPhVoPaHq+dsPtWUGGLIz9gBNhs9qKbylw==}
+  '@fastify/busboy@3.2.7':
+    resolution: {integrity: sha512-IVR+ecpSAJX1VOn0VsDccT8dIqgekrpzxgDrZxdZoz+DCYh3OyYyaBS52zsz+qu6ruPeMrFo2fjZoMvp8SLYnQ==}
 
   '@fastify/cookie@11.1.5':
     resolution: {integrity: sha512-hs7e0otf7n/lJMpt63EFdQb5/u8kO6DeexEtLPVTybSdItC6SwJ1O0vtTyWvKNR70LZcHLlsUr/y3jFpqtyWRA==}
 
-  '@fastify/cors@11.3.1':
-    resolution: {integrity: sha512-gZXNzd6FLHzOIfvoK4+Az3Wko2V6Y0MIsLxpyo4AEYl7a9q1JBPwPaxLea4nkr++8FCiJiPpYYo6E02uZW0dqw==}
+  '@fastify/cors@11.4.0':
+    resolution: {integrity: sha512-+P4+RIRx5I3rkC1QttZ9gqSJ3AHrsM4PrZF6bpgbElt86n7gOBiHL3J0H3moVSyfc+vvvNto+Ay1LmG7ZQ37pA==}
 
   '@fastify/deepmerge@3.2.4':
     resolution: {integrity: sha512-kc8GQq5gX9RRhw0rov3DMrN8wS8yRlxJRdDzsYwwdBV/wazuVgc/1K7CKL90tlvu3RlHan6Y0R0aE3nJtBz2eQ==}
@@ -5260,11 +5260,11 @@ packages:
   '@fastify/merge-json-schemas@0.2.2':
     resolution: {integrity: sha512-d/gx9sRbUCVgGRGzma46wLcwiY8noTqO2Nmjg/vbTARxHRE5bdh5PIL8s97Lt1X7ScRWRW52eVYxwIoPwIdVUA==}
 
-  '@fastify/multipart@10.1.6':
-    resolution: {integrity: sha512-5ykP7SkCbL06ek+j7fa4o1F8XASF4+KjqVLbuANqXunxXqjWdCQk0pw/+kWH3e8ho7Mw21EhuZp24EqtR04yKg==}
+  '@fastify/multipart@10.1.9':
+    resolution: {integrity: sha512-zAQfAo9m9e6uENaPsYuNgcNptxn9DgQnASZXgNK9gQwJVP6IdV2rBGPLc6Y8SSAYWoWoCFhya5OajO8QD5fKOQ==}
 
-  '@fastify/proxy-addr@5.1.2':
-    resolution: {integrity: sha512-uqB4QsgVoro0XDC+DIftIMGXHdBPn+lK6Ek3xXAIxPMCJfqxnbtyEoMCm2KPUVOuIosd7Cyw9HawEqMFM/UA+g==}
+  '@fastify/proxy-addr@5.1.3':
+    resolution: {integrity: sha512-ptgIgB+abBNTs5lsKNvFaKMCauPaTOE6ZIjxJr3FxCLehmYQQKYGg4srwwNICR9QQlFrYw59jWAo+i9GalVCaw==}
 
   '@fastify/routes@6.0.4':
     resolution: {integrity: sha512-q3YkZryPVFC43Y1azXwtiljn3WqCOrE7bIOAHL9uegNXEeLbi/iyFwVvbdG1NnsloyUZPJ5j86nSWJTsl8JM3g==}
@@ -8475,8 +8475,8 @@ packages:
   fast-json-stringify@7.2.0:
     resolution: {integrity: sha512-q18imgm9fEdQVfvJbRJALE9VP/A5HGme0+NUnWcmFYM9rbQbLkZZk20FyIp1LQ8gDOauQKwqMc52YozqFaQyOw==}
 
-  fast-jwt@6.3.6:
-    resolution: {integrity: sha512-+4ocTOidYITX4MlC7UUISVj62aaMMMqLGQME1y1/XFSu8PaCVNfAc3oSxQ7EKXu6FF0POH/2ixwXzCgrLaTgWw==}
+  fast-jwt@6.3.8:
+    resolution: {integrity: sha512-TPV53d4eegLMHKXNwUJKS9UMDaQ2tdH0F7N+044Tdc8B39h3sXyxl4vghCkMAa3EqJLVceErgnP8zPpBz7VUhQ==}
     engines: {node: '>=20'}
 
   fast-levenshtein@2.0.6:
@@ -8529,8 +8529,8 @@ packages:
   fastify-plugin@6.0.1:
     resolution: {integrity: sha512-4wW4RxSmvPXLrh5mgQEiu43qU3bw44N2ss4FTkTkQIbprUhE+/s43QX0j/ttcztdWK7PEkHqVthdc5GdEGDvjA==}
 
-  fastify@5.12.7:
-    resolution: {integrity: sha512-v4pEPsTRPuqlDIYiQFB+BHjVN4SdHX9u0ABk0ZDUKbbdY1vsNryUd1j4Z+jQEZajvYIVk047Kimva9/AJ79GYw==}
+  fastify@5.12.10:
+    resolution: {integrity: sha512-ieKIElsU4FcDj/7IQ9y3WivB9MKY7z5c7g3MkKysqb+kW2aG5cQ9SPTY8DD7sM8uqWq1/PidFT/6GczhUZaaMg==}
 
   fastparallel@2.4.1:
     resolution: {integrity: sha512-qUmhxPgNHmvRjZKBFUNI0oZuuH9OlSIOXmJ98lhKPxMZZ7zS/Fi0wRHOihDSz0R1YiIOjxzOY4bq65YTcdBi2Q==}
@@ -8629,6 +8629,10 @@ packages:
 
   form-data@4.0.6:
     resolution: {integrity: sha512-vKatAh4SlVfgbv+YtmhiRjhEMJsYpsG1Y2rMQtR+SVSbytsSD1YGzDIcrAJmdFec88u/+VoGmxnl+80gL1tRCQ==}
+    engines: {node: '>= 6'}
+
+  form-data@4.0.7:
+    resolution: {integrity: sha512-ih1mhUKO67ZUiadFzRnVmvt++G5h/Cvz2+NBUrxB9ll8z89J3sTnvxRWFXPNttCUE0+XYUnWm8zrBx2xJ89J5g==}
     engines: {node: '>= 6'}
 
   formatly@0.11.4:
@@ -9674,8 +9678,8 @@ packages:
     resolution: {integrity: sha512-5I/pX3C2gPEz1EDdYMdZwBx1b/jE/f+J+KItSUJ02uQZ66bbe7kHKjv2uqCHJWaMCagem3dyfWqoAcv+XYZ6aw==}
     engines: {node: '>=20.19.0'}
 
-  mongodb@7.9.0:
-    resolution: {integrity: sha512-HfpNb8qmfmNxno+Ml5JgHn/nyshK+8xF4ESLCXedRKuGLGRyAvkjcpjk19T2Q+rqC6/FlnZKll4if21R6xs/Tg==}
+  mongodb@7.9.1:
+    resolution: {integrity: sha512-OWtk/bcf8tx4Qe6lB8OsMksOwGGhC2FH+zl5UNwE+L7uz2VQDhCcnJThAvInEaBrEDaSsUWlMRbuFR4/TjF44w==}
     engines: {node: '>=20.19.0'}
     peerDependencies:
       '@aws-sdk/credential-providers': ^3.806.0
@@ -10102,8 +10106,8 @@ packages:
   qr-image@3.2.0:
     resolution: {integrity: sha512-rXKDS5Sx3YipVsqmlMJsJsk6jXylEpiHRC2+nJy66fxA5ExYyGa4PqwteW69SaVmAb2OQ18HbYriT7cGQMbduw==}
 
-  qs@6.16.1:
-    resolution: {integrity: sha512-5Px6J7rfHBAGUhNQ3es4YzcOdBBw0SDcVtThJml4RdnKw4tKs2epA0kPZ+K8X+WiHktT93RHVcQ/3ym5aTCgtg==}
+  qs@6.16.2:
+    resolution: {integrity: sha512-VYdnB5S7/0IeXzBacUtwNAaM6d7Y/PgYnNC7bJCI6meqA/OgnsQbZMtVW8Dt2D1PHgbHGtYmhSoEIgvt7xZ2ZA==}
     engines: {node: '>=0.6'}
 
   query-string@7.1.3:
@@ -10956,8 +10960,8 @@ packages:
     resolution: {integrity: sha512-EvRlUt/QqAEvXdQeRMYUfwOQsfzpDztykrG2owGEE/rBOBoYv9uF39ZzsNDh4lTFHhTr2XOZjKkYgueD12ZmGA==}
     engines: {node: '>=18.17'}
 
-  undici@7.30.1:
-    resolution: {integrity: sha512-03KrMbjIFDWQR5RNPrSw3bd1r12JpyFQl9/yxjUbJtqkjmllqC5lFjZh6ujeuJCKr8EOQvRW872Oy/az+nLYxg==}
+  undici@7.30.4:
+    resolution: {integrity: sha512-6Rm9gfqCSduFg96dw2p7LwBtT67I8b+5/qYOY9o9+CPdbfs8sEiNvXs7FTn8d7TW5ykMsk+aWE/jIYhDnmNOWg==}
     engines: {node: '>=20.18.1'}
 
   undici@8.12.3:
@@ -12956,14 +12960,14 @@ snapshots:
 
   '@fastify/busboy@2.1.1': {}
 
-  '@fastify/busboy@3.2.4': {}
+  '@fastify/busboy@3.2.7': {}
 
   '@fastify/cookie@11.1.5':
     dependencies:
       cookie: 2.0.1
       fastify-plugin: 6.0.1
 
-  '@fastify/cors@11.3.1':
+  '@fastify/cors@11.4.0':
     dependencies:
       fastify-plugin: 6.0.1
       toad-cache: 3.7.4
@@ -12992,7 +12996,7 @@ snapshots:
     dependencies:
       '@fastify/error': 4.2.1
       '@lukeed/ms': 2.0.2
-      fast-jwt: 6.3.6
+      fast-jwt: 6.3.8
       fastify-plugin: 6.0.1
       steed: 1.1.3
 
@@ -13000,15 +13004,15 @@ snapshots:
     dependencies:
       dequal: 2.0.3
 
-  '@fastify/multipart@10.1.6':
+  '@fastify/multipart@10.1.9':
     dependencies:
-      '@fastify/busboy': 3.2.4
+      '@fastify/busboy': 3.2.7
       '@fastify/deepmerge': 3.2.4
       '@fastify/error': 4.2.1
       fastify-plugin: 6.0.1
       secure-json-parse: 4.1.1
 
-  '@fastify/proxy-addr@5.1.2':
+  '@fastify/proxy-addr@5.1.3':
     dependencies:
       '@fastify/forwarded': 3.1.2
       ipaddr.js: 2.5.0
@@ -14287,13 +14291,13 @@ snapshots:
     dependencies:
       lodash: 4.18.1
 
-  '@spencejs/spence-mongo-repos@1.1.0(mongodb@7.9.0)':
+  '@spencejs/spence-mongo-repos@1.1.0(mongodb@7.9.1)':
     dependencies:
       '@spencejs/spence-events': 1.1.0
       fastify-plugin: 5.1.0
       http-errors: 2.0.1
       lodash: 4.18.1
-      mongodb: 7.9.0
+      mongodb: 7.9.1
 
   '@stylistic/eslint-plugin@5.10.0(eslint@9.39.5(jiti@2.7.0))':
     dependencies:
@@ -15004,7 +15008,7 @@ snapshots:
   axios@1.18.1(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0):
     dependencies:
       follow-redirects: 1.16.0(debug@4.4.3(supports-color@7.2.0))
-      form-data: 4.0.6
+      form-data: 4.0.7
       https-proxy-agent: 5.0.1(supports-color@7.2.0)
       proxy-from-env: 2.1.0
     transitivePeerDependencies:
@@ -15014,7 +15018,7 @@ snapshots:
   axios@1.21.0(debug@4.4.3):
     dependencies:
       follow-redirects: 1.16.2(debug@4.4.3)
-      form-data: 4.0.6
+      form-data: 4.0.7
       https-proxy-agent: 5.0.1
       proxy-from-env: 2.1.0
     transitivePeerDependencies:
@@ -15308,7 +15312,7 @@ snapshots:
       parse5: 7.3.0
       parse5-htmlparser2-tree-adapter: 7.1.0
       parse5-parser-stream: 7.1.2
-      undici: 7.30.1
+      undici: 7.30.4
       whatwg-mimetype: 4.0.0
 
   chokidar@3.6.0:
@@ -16306,7 +16310,7 @@ snapshots:
   eth-url-parser@1.0.4:
     dependencies:
       bignumber.js: 7.2.1
-      qs: 6.16.1
+      qs: 6.16.2
 
   ethereum-cryptography@0.1.3:
     dependencies:
@@ -16424,7 +16428,7 @@ snapshots:
       json-schema-ref-resolver: 3.0.1
       rfdc: 1.4.1
 
-  fast-jwt@6.3.6:
+  fast-jwt@6.3.8:
     dependencies:
       '@lukeed/ms': 2.0.2
       asn1.js: 5.4.1
@@ -16483,12 +16487,12 @@ snapshots:
 
   fastify-plugin@6.0.1: {}
 
-  fastify@5.12.7:
+  fastify@5.12.10:
     dependencies:
       '@fastify/ajv-compiler': 4.0.7
       '@fastify/error': 4.2.1
       '@fastify/fast-json-stringify-compiler': 5.1.1
-      '@fastify/proxy-addr': 5.1.2
+      '@fastify/proxy-addr': 5.1.3
       abstract-logging: 2.0.1
       avvio: 9.3.1
       fast-json-stringify: 7.2.0
@@ -16592,6 +16596,14 @@ snapshots:
       is-callable: 1.2.7
 
   form-data@4.0.6:
+    dependencies:
+      asynckit: 0.4.0
+      combined-stream: 1.0.8
+      es-set-tostringtag: 2.1.0
+      hasown: 2.0.4
+      mime-types: 2.1.35
+
+  form-data@4.0.7:
     dependencies:
       asynckit: 0.4.0
       combined-stream: 1.0.8
@@ -17592,11 +17604,11 @@ snapshots:
       braces: 3.0.3
       picomatch: 2.3.2
 
-  migrate-mongo@14.0.7(mongodb@7.9.0):
+  migrate-mongo@14.0.7(mongodb@7.9.1):
     dependencies:
       cli-table3: 0.6.5
       commander: 14.0.3
-      mongodb: 7.9.0
+      mongodb: 7.9.1
 
   mime-db@1.52.0: {}
 
@@ -17685,7 +17697,7 @@ snapshots:
       '@types/whatwg-url': 13.0.0
       whatwg-url: 15.1.0
 
-  mongodb@7.9.0:
+  mongodb@7.9.1:
     dependencies:
       '@mongodb-js/saslprep': 1.6.5
       bson: 7.3.4
@@ -18304,7 +18316,7 @@ snapshots:
 
   qr-image@3.2.0: {}
 
-  qs@6.16.1:
+  qs@6.16.2:
     dependencies:
       es-define-property: 1.0.1
       side-channel: 1.1.1
@@ -19157,7 +19169,7 @@ snapshots:
       dayjs: 1.11.23
       https-proxy-agent: 5.0.1
       jsonwebtoken: 9.0.3
-      qs: 6.16.1
+      qs: 6.16.2
       xmlbuilder: 13.0.2
     transitivePeerDependencies:
       - debug
@@ -19241,8 +19253,8 @@ snapshots:
   undici-oidc-interceptor@0.9.0:
     dependencies:
       async-cache-dedupe: 3.4.0
-      fast-jwt: 6.3.6
-      undici: 7.30.1
+      fast-jwt: 6.3.8
+      undici: 7.30.4
 
   undici-types@6.19.8: {}
 
@@ -19256,7 +19268,7 @@ snapshots:
 
   undici@6.29.1: {}
 
-  undici@7.30.1: {}
+  undici@7.30.4: {}
 
   undici@8.12.3: {}
 
