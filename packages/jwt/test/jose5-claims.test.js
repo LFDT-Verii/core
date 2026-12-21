@@ -69,21 +69,29 @@ describe('jose 5 claim serialization', () => {
       ...options,
       alg,
     });
+  const signHs256 = () =>
+    jwtSign(payload, secret, { ...options, alg: 'HS256' });
+  const signSymmetric = (input) => jwtSignSymmetric(input, secret);
+  const nestedJson = { item: { toJSON: () => 'value' } };
+  const fromNullParent = Object.assign(
+    Object.create(Object.create(null)),
+    nestedJson,
+  );
+  const noPrototype = Object.assign(Object.create(null), nestedJson);
 
   const cases = [
     ['jwtSign ES256K', () => signWithKey('SECP256K1', 'ES256K')],
     ['jwtSign ES256', () => signWithKey('ES256', 'ES256')],
-    [
-      'jwtSign HS256',
-      () => jwtSign(payload, secret, { ...options, alg: 'HS256' }),
-    ],
-    ['jwtSignSymmetric', () => jwtSignSymmetric(claims, secret)],
+    ['jwtSign HS256', signHs256],
+    ['jwtSignSymmetric', signSymmetric],
+    ['a payload with a null-prototype parent', signSymmetric, fromNullParent],
+    ['a payload with a null prototype', signSymmetric, noPrototype],
   ];
 
-  cases.forEach(([name, sign]) => {
+  cases.forEach(([name, sign, expected = claims]) => {
     it(`should preserve JSON claims with ${name}`, async () => {
-      expect(jwtDecode(await sign()).payload).toEqual(
-        JSON.parse(JSON.stringify(claims)),
+      expect(jwtDecode(await sign(expected)).payload).toEqual(
+        JSON.parse(JSON.stringify(expected)),
       );
     });
   });
