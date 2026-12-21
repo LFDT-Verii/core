@@ -22,7 +22,7 @@
     "http-errors": "^2.0.1",
     "lodash": "^4.18.1",
     "nanoid": "^6.0.2",
-    "undici": "^7.30.1",
+    "undici": "^7.30.4",
     "undici-oidc-interceptor": "0.9.0"
   },
   "devDependencies": {

@@ -42,7 +42,7 @@
     "eslint-plugin-prettier": "5.5.7",
     "eslint-watch": "8.0.0",
     "globals": "17.13.0",
-    "mongodb": "^7.9.0",
+    "mongodb": "^7.9.1",
     "prettier": "3.9.10"
   }
 }
