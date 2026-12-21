@@ -17,7 +17,6 @@
 const crypto = require('crypto');
 const argon2 = require('argon2');
 const { isString, omit } = require('lodash/fp');
-const randomNumber = require('random-number-csprng');
 const { KeyAlgorithms } = require('./constants');
 const {
   HEX_FORMAT,
@@ -161,11 +160,9 @@ const doDecrypt = (encrypted, secret, callback) => {
   return callback(buffer, decipher);
 };
 
-const generateRandomNumber = (length) =>
-  randomNumber(
-    parseInt(`1${'0'.repeat(length - 1)}`, 10),
-    parseInt('9'.repeat(length), 10),
-  );
+// randomInt limits its range to 2^48, so 14 digits is the most it supports.
+const generateRandomNumber = async (length) =>
+  crypto.randomInt(10 ** (length - 1), 10 ** length);
 
 const isStringHex = (str) => HEX_FORMAT.test(str);
 
