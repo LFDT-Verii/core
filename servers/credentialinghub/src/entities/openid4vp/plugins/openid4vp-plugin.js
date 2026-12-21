@@ -24,6 +24,7 @@ const {
 } = require('@openid4vc/oauth2');
 const { KeyPurposes } = require('@verii/crypto');
 const { toDidUrl } = require('@verii/did-doc');
+const { createExchangeKeySigner } = require('../../keys');
 
 const openid4vpPlugin = async (fastify) => {
   fastify.decorateRequest(
@@ -78,7 +79,7 @@ const getOpenid4vpValidationErrorDescription = (error) => {
 };
 
 const buildVerifier = (context) => {
-  const { tenant } = context;
+  const { kms, tenant } = context;
   const exchangesKey = tenant.keysByPurpose[KeyPurposes.EXCHANGES];
   const signer = {
     method: 'did',
@@ -88,7 +89,7 @@ const buildVerifier = (context) => {
   };
   const verifier = new Openid4vpVerifier({
     callbacks: {
-      signJws: (jwsSigner, jws) => signJws(jwsSigner, jws, context),
+      signJws: createExchangeKeySigner(kms, exchangesKey),
       encryptJwe: () => {
         throw new Error('OpenID4VP encrypted responses are not supported');
       },
@@ -149,21 +150,6 @@ const buildVerifier = (context) => {
   };
 
   return { createAuthorizationRequestJwt, parseAuthorizationResponse };
-};
-
-const signJws = async (signer, { signingInputBytes }, context) => {
-  const { kms, tenant } = context;
-  const exchangesKey = tenant.keysByPurpose[KeyPurposes.EXCHANGES];
-  const signature = await kms.signBytes(
-    signingInputBytes,
-    exchangesKey._id,
-    signer.alg,
-  );
-
-  return {
-    signature: signature.toString('base64url'),
-    signerJwk: exchangesKey.publicJwk,
-  };
 };
 
 module.exports = {

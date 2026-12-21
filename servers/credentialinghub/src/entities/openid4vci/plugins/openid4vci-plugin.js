@@ -48,6 +48,7 @@ const {
   jwtVerify,
   keyAlgorithmToJoseAlg,
 } = require('@verii/jwt');
+const { createExchangeKeySigner } = require('../../keys');
 const {
   getCredentialSigningAlgorithmsSupported,
 } = require('../../tenants/domain');
@@ -153,17 +154,6 @@ const buildIssuer = async (context) => {
 
   const exchangesKey = tenant.keysByPurpose[KeyPurposes.EXCHANGES];
   const generateRandom = (bytes) => crypto.randomBytes(bytes);
-  const signJws = async (signer, { signingInputBytes }) => {
-    const signature = await kms.signBytes(
-      signingInputBytes,
-      exchangesKey._id,
-      signer.alg,
-    );
-    return {
-      signature: signature.toString('base64url'),
-      signerJwk: exchangesKey.publicJwk,
-    };
-  };
   const verifyJws = async (signer, { compact: jwt }) => {
     try {
       const signerJwk = getJwkFromDidUri(signer.didUrl);
@@ -188,7 +178,6 @@ const buildIssuer = async (context) => {
   )({ clientId: 'some-random-client-id' });
   const issuer = new Openid4vciIssuer({
     callbacks: {
-      signJws,
       verifyJws,
       parseXwwwFormUrlEncoded: (text) =>
         Object.fromEntries(Array.from(new URLSearchParams(text).entries())),
@@ -199,7 +188,7 @@ const buildIssuer = async (context) => {
   });
   const authorizationServer = new Oauth2AuthorizationServer({
     callbacks: {
-      signJws,
+      signJws: createExchangeKeySigner(kms, exchangesKey),
       hash,
       verifyJws,
       generateRandom,
