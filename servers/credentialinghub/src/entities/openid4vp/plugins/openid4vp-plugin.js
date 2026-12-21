@@ -88,11 +88,11 @@ const buildVerifier = (context) => {
   };
   const verifier = new Openid4vpVerifier({
     callbacks: {
-      signJwt: (jwtSigner, jwt) => signJwt(jwtSigner, jwt, context),
+      signJws: (jwsSigner, jws) => signJws(jwsSigner, jws, context),
       encryptJwe: () => {
         throw new Error('OpenID4VP encrypted responses are not supported');
       },
-      verifyJwt: () => {
+      verifyJws: () => {
         throw new Error('OpenID4VP response verification is not implemented');
       },
       decryptJwe: () => {
@@ -111,7 +111,7 @@ const buildVerifier = (context) => {
     expiresInSeconds,
     walletNonce,
   }) => {
-    const { jar } = await verifier.createOpenId4vpAuthorizationRequest({
+    const { jar } = await verifier.createOpenid4vpAuthorizationRequest({
       authorizationRequestPayload,
       wallet: { expectedNonce: walletNonce },
       jar: {
@@ -151,17 +151,17 @@ const buildVerifier = (context) => {
   return { createAuthorizationRequestJwt, parseAuthorizationResponse };
 };
 
-const signJwt = async (jwtSigner, { header, payload }, context) => {
+const signJws = async (signer, { signingInputBytes }, context) => {
   const { kms, tenant } = context;
   const exchangesKey = tenant.keysByPurpose[KeyPurposes.EXCHANGES];
-  const jwt = await kms.signJwt(payload, exchangesKey._id, {
-    alg: jwtSigner.alg,
-    kid: header.kid,
-    typ: header.typ,
-  });
+  const signature = await kms.signBytes(
+    signingInputBytes,
+    exchangesKey._id,
+    signer.alg,
+  );
 
   return {
-    jwt,
+    signature: signature.toString('base64url'),
     signerJwk: exchangesKey.publicJwk,
   };
 };
