@@ -94,6 +94,7 @@ describe('Coupons burned event verification task test suite', () => {
   const config = {
     mongoConnection: 'mongodb://localhost:27017/oracle',
     nodeEnv: 'test',
+    rootDid: 'did:velocity:rootissuer1234567890',
     rootPrivateKey:
       '071d76d6395c725960f2f6343bd26cc56173679b3ae33292d99d7abc289832bf',
   };

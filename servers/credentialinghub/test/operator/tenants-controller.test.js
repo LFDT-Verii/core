@@ -42,6 +42,7 @@ const {
 } = require('@verii/test-regexes');
 const { errorResponseMatcher, mongoify } = require('@verii/tests-helpers');
 const {
+  generateJWAKeyPair,
   generateKeyPair,
   hexFromJwk,
   KeyPurposes,
@@ -49,6 +50,7 @@ const {
   publicKeyFromPrivateKey,
 } = require('@verii/crypto');
 const { toEthereumAddress } = require('@verii/blockchain-functions');
+const { jwtVerify } = require('@verii/jwt');
 
 const { applyOverrides } = require('@verii/common-functions');
 const createTestFastify = require('../helpers/create-test-fastify');
@@ -332,6 +334,60 @@ describe('Tenants management test suite', () => {
           statusCode: 400,
         }),
       );
+    });
+
+    describe('Tenant JWK metadata compatibility', () => {
+      it('should import a P-256 exchange key with string key_ops and sign metadata', async () => {
+        const { didDoc, keys } = buildIssuerDidDoc({ keyPerPurpose: true });
+        const [dltKey, exchangesKey] = keys;
+        const { privateKey, publicKey } = generateJWAKeyPair('ES256');
+        const verificationMethod = didDoc.verificationMethod.map((method) =>
+          method.id === exchangesKey.kidFragment
+            ? { ...method, publicKeyJwk: publicKey }
+            : method,
+        );
+        setupCreateTenantRegistrarMocks(didDoc.id, {
+          ...didDoc,
+          verificationMethod,
+        });
+        mockLookupPrimary.mock.mockImplementation(async () =>
+          toEthereumAddress(dltKey.jwk),
+        );
+
+        const response = await fastify.injectJson({
+          method: 'POST',
+          url: createUrl,
+          payload: {
+            tenant: await newTenantMinimalPayload({ did: didDoc.id }),
+            keys: [
+              dltKey,
+              {
+                ...exchangesKey,
+                jwk: { ...privateKey, alg: 'ES256', key_ops: 'sign' },
+              },
+            ],
+          },
+        });
+
+        expect(response).toMatchObject({
+          statusCode: 200,
+          json: { tenant: { did: didDoc.id } },
+        });
+        const metadata = await fastify.injectJson({
+          method: 'GET',
+          url: `/.well-known/oauth-authorization-server/r/${response.json.tenant.id}`,
+        });
+        expect(metadata.statusCode).toEqual(200);
+        await expect(
+          jwtVerify(metadata.json.signed_metadata, publicKey),
+        ).resolves.toMatchObject({
+          header: {
+            alg: 'ES256',
+            kid: `${didDoc.id}${exchangesKey.kidFragment}`,
+          },
+          payload: { iss: didDoc.id },
+        });
+      });
     });
 
     it("should 400 and not create tenant or keys when a jwk's x and y do not match its d", async () => {

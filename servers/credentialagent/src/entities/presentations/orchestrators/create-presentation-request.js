@@ -33,7 +33,7 @@ const createPresentationRequest = async (disclosure, exchange, context) => {
   const orgProfile = await getOrgProfile(tenant.did, context);
 
   return {
-    exchange_id: exchange._id,
+    exchange_id: exchange._id.toString(),
     metadata: buildMetadata(disclosure, exchange, orgProfile, context),
     presentation_definition: await buildPresentationDefinition(
       disclosure,

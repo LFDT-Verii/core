@@ -71,6 +71,12 @@ const emitDeriveJwkHexDeprecationWarning = () =>
     },
   );
 
+/**
+ * The payload must be plain JSON data: jose structured-clones it, so an
+ * ObjectId, Buffer, Decimal128 or other class instance would sign its
+ * internals. Convert them to strings or plain values first. issuer, subject
+ * and jti must be strings, and audience a string or an array of strings.
+ */
 const jwtSign = async (
   payload,
   keyOrSecret,
@@ -197,6 +203,9 @@ const tamperJwt = (jwt, mergeObj) => {
   return `${headerBase64}.${trimmedStr}.${signatureBase64}`;
 };
 
+/**
+ * The payload must be plain JSON data, as for jwtSign.
+ */
 const jwtSignSymmetric = async (payload, key, { alg = 'HS256' } = {}) => {
   const secret = new TextEncoder().encode(key);
   const result = await new SignJWT(payload)
@@ -225,19 +234,19 @@ const resolveSigningAlg = (keyOrSecret, optionsAlg) =>
 const isEs256kKey = (alg, keyOrSecret) =>
   alg === ES256K && !isString(keyOrSecret);
 
+// jose 5 ignored ext and key_ops. jose 6 rejects a non-boolean ext or a
+// non-array key_ops, refuses key_ops that lack the operation, such as ['sign']
+// for verification, and imports the key with key_ops as its WebCrypto usages,
+// which fail for ['sign', 'verify'] on an EC private key. So both are dropped.
 const toKeyOrSecret = (keyOrSecret, alg) =>
   isString(keyOrSecret)
     ? new TextEncoder().encode(keyOrSecret)
-    : importJWK(keyOrSecret, alg);
+    : importJWK(omit(['ext', 'key_ops'], keyOrSecret), alg);
 
 // jose 6 refuses private keys for verification, and node:crypto rejects a
-// private JWK whose private members don't match its public ones. jose 6 also
-// refuses a key whose key_ops lack verify, such as ['sign'] on a WebCrypto
-// export; jose 5 ignores key_ops, so they are dropped.
+// private JWK whose private members don't match its public ones.
 const toVerificationKey = (keyOrSecret) =>
-  isString(keyOrSecret)
-    ? keyOrSecret
-    : omit(['key_ops'], publicJwkFromPrivateJwk(keyOrSecret));
+  isString(keyOrSecret) ? keyOrSecret : publicJwkFromPrivateJwk(keyOrSecret);
 
 module.exports = {
   deriveJwk,
