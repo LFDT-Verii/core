@@ -94,7 +94,7 @@ const generateKeyPair = (options = {}) => {
 
 const signPayload = (payload, privateKey, options) => {
   const key = crypto.createPrivateKey({
-    key: jwkFromSecp256k1Key(privateKey),
+    key: jwkFromSecp256k1Key(privateKeyHex(privateKey)),
     format: 'jwk',
   });
   const signedValue = prepareSignedValue(payload, options);
@@ -105,14 +105,20 @@ const signPayload = (payload, privateKey, options) => {
 const verifyPayload = (payload, signature, publicKey, options) => {
   try {
     const key = crypto.createPublicKey({
-      key: jwkFromSecp256k1PublicKey(publicKey),
+      key: jwkFromSecp256k1PublicKey(publicKeyHex(publicKey)),
       format: 'jwk',
     });
     const signedValue = prepareSignedValue(payload, options);
+    const signatureHex = toHex(signature);
 
     return (
-      isHexBytes(signature) &&
-      crypto.verify('sha256', signedValue, key, Buffer.from(signature, 'hex'))
+      isHexBytes(signatureHex) &&
+      crypto.verify(
+        'sha256',
+        signedValue,
+        key,
+        Buffer.from(signatureHex, 'hex'),
+      )
     );
   } catch (error) {
     // eslint-disable-next-line better-mutation/no-mutation
@@ -123,6 +129,30 @@ const verifyPayload = (payload, signature, publicKey, options) => {
     throw error;
   }
 };
+
+// Like elliptic, ignores whitespace, and rejects keys that the shared helpers would truncate.
+const privateKeyHex = (privateKey) => {
+  const hex = toHex(privateKey).replace(/\s+/g, '').replace(/^0x/i, '');
+  if (!PRIVATE_KEY_HEX_FORMAT.test(hex)) {
+    throw new Error('Expected secp256k1 private key (up to 64 hex chars)');
+  }
+  return hex;
+};
+
+const PRIVATE_KEY_HEX_FORMAT = /^0*[0-9a-fA-F]{1,64}$/;
+
+const toHex = (value) =>
+  Buffer.isBuffer(value) ? value.toString('hex') : value;
+
+// elliptic accepted hybrid SEC1 keys; converting them also checks the prefix matches Y's parity.
+const publicKeyHex = (publicKey) => {
+  const hex = toHex(publicKey);
+  return HYBRID_PUBLIC_KEY_FORMAT.test(hex)
+    ? crypto.ECDH.convertKey(hex, 'secp256k1', 'hex', 'hex', 'uncompressed')
+    : hex;
+};
+
+const HYBRID_PUBLIC_KEY_FORMAT = /^0[67][0-9a-fA-F]{128}$/;
 
 // Buffer.from(hex) silently drops a trailing odd digit and anything after a non-hex character.
 const isHexBytes = (value) =>
