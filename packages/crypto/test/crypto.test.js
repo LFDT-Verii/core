@@ -18,9 +18,9 @@ const { expect } = require('expect');
 
 const crypto = require('crypto');
 const { HEX_FORMAT, URLSAFE_BASE64_FORMAT } = require('@verii/test-regexes');
+const { generateRandomNumber } = require('..');
 const {
   generateKeyPair,
-  generateRandomNumber,
   generatePositive256BitHexString,
   generateRandomBytes,
   encrypt,
@@ -223,14 +223,37 @@ describe('Crypto tests', () => {
       });
     });
   });
-  it('Should return a random number with with 1 digit', async () => {
-    const number = await generateRandomNumber(1);
-    expect(number.toString()).toHaveLength(1);
-  });
+  describe('generateRandomNumber', () => {
+    [
+      [1, 1, 9],
+      [6, 100000, 999999],
+      [10, 1000000000, 9999999999],
+      [14, 10000000000000, 99999999999999],
+    ].forEach(([length, min, max]) => {
+      it(`should generate ${length}-digit integers`, async () => {
+        const results = await Promise.all(
+          Array.from({ length: 2000 }, () => generateRandomNumber(length)),
+        );
+        const largest = Math.max(...results);
 
-  it('Should return a random number with with 6 digit', async () => {
-    const number = await generateRandomNumber(6);
-    expect(number.toString()).toHaveLength(6);
+        expect(results.every(Number.isInteger)).toBe(true);
+        expect(Math.min(...results)).toBeGreaterThanOrEqual(min);
+        expect(largest).toBeLessThanOrEqual(max);
+        if (length === 10) {
+          expect(largest).toBeGreaterThan(5000000000);
+        }
+      });
+    });
+
+    it('should return a native Promise', async () => {
+      const result = generateRandomNumber(1);
+      expect(result).toBeInstanceOf(Promise);
+      await result;
+    });
+
+    it('should reject with a RangeError for 15 digits', async () => {
+      await expect(generateRandomNumber(15)).rejects.toThrow(RangeError);
+    });
   });
 
   describe('string format validation', () => {
