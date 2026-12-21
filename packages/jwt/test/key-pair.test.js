@@ -95,6 +95,15 @@ describe('isMatchingKeyPair', () => {
       ).resolves.toEqual(matches);
     });
   }
+
+  for (const privateJwk of [null, undefined]) {
+    it(`should return false for a ${privateJwk} private key`, async () => {
+      const { publicJwk } = generateSecp256k1Jwks();
+      await expect(isMatchingKeyPair(privateJwk, publicJwk)).resolves.toEqual(
+        false,
+      );
+    });
+  }
 });
 
 describe('publicJwkFromPrivateJwk', () => {
