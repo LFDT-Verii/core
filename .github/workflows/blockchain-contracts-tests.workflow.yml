@@ -55,7 +55,7 @@ jobs:
             exit 0
           fi
 
-          if git diff --name-only "$base_sha" "$head_sha" | grep -q '^contracts/'; then
+          if git diff --name-only "$base_sha" "$head_sha" | grep -qE '^(contracts/|pnpm-lock\.yaml$)'; then
             echo "contracts_changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "contracts_changed=false" >> "$GITHUB_OUTPUT"
