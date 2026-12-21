@@ -5,7 +5,7 @@ const common = require('./common');
 
 const doGenerateJwt = async (selfsign, issuer, credentialType, credential) => {
   const { didObject: credentialDid, privateKey: credentialPrivateKey } =
-    common.generateDid(issuer);
+    common.generateDid();
 
   const payload = createPayload(
     credential,

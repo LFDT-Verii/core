@@ -16,14 +16,13 @@
 
 const crypto = require('crypto');
 const argon2 = require('argon2');
-const { flow, isString, omit } = require('lodash/fp');
+const { isString, omit } = require('lodash/fp');
 const randomNumber = require('random-number-csprng');
 const { KeyAlgorithms } = require('./constants');
 const {
   HEX_FORMAT,
   hexFromJwk,
   jwkFromSecp256k1Key,
-  jwkFromSecp256k1PublicKey,
 } = require('./key-transformer');
 
 const generateRandomBytes = (byteLength) => crypto.randomBytes(byteLength);
@@ -90,105 +89,6 @@ const generateKeyPair = (options = {}) => {
   }
 
   return { privateKey, publicKey };
-};
-
-const signPayload = (payload, privateKey, options) => {
-  const key = crypto.createPrivateKey({
-    key: jwkFromSecp256k1Key(privateKeyHex(privateKey)),
-    format: 'jwk',
-  });
-  const signedValue = prepareSignedValue(payload, options);
-
-  return crypto.sign('sha256', signedValue, key).toString('hex');
-};
-
-const verifyPayload = (payload, signature, publicKey, options) => {
-  try {
-    const key = crypto.createPublicKey({
-      key: jwkFromSecp256k1PublicKey(publicKeyHex(publicKey)),
-      format: 'jwk',
-    });
-    const signedValue = prepareSignedValue(payload, options);
-    const signatureHex = normalizeHex(signature);
-
-    return (
-      isHexBytes(signatureHex) &&
-      crypto.verify(
-        'sha256',
-        signedValue,
-        key,
-        Buffer.from(signatureHex, 'hex'),
-      )
-    );
-  } catch (error) {
-    // eslint-disable-next-line better-mutation/no-mutation
-    error.data = {
-      function: 'verifyPayload',
-      args: { payload, signature, publicKey, options },
-    };
-    throw error;
-  }
-};
-
-// Rejects keys that the shared helpers would truncate.
-const privateKeyHex = (privateKey) => {
-  const hex = normalizeHex(privateKey).replace(/^0x/i, '');
-  if (!PRIVATE_KEY_HEX_FORMAT.test(hex)) {
-    throw new Error('Expected secp256k1 private key (up to 64 hex chars)');
-  }
-  return hex;
-};
-
-const PRIVATE_KEY_HEX_FORMAT = /^0*[0-9a-fA-F]{1,64}$/;
-
-// Like elliptic, accepts byte arrays and ignores whitespace in hex strings.
-const normalizeHex = (value) => {
-  if (value instanceof Uint8Array) {
-    return Buffer.from(value).toString('hex');
-  }
-  return isString(value) ? value.replace(/\s+/g, '') : value;
-};
-
-// elliptic accepted hybrid SEC1 keys; converting them also checks the prefix matches Y's parity.
-const publicKeyHex = (publicKey) => {
-  const hex = normalizeHex(publicKey);
-  return HYBRID_PUBLIC_KEY_FORMAT.test(hex)
-    ? crypto.ECDH.convertKey(hex, 'secp256k1', 'hex', 'hex', 'uncompressed')
-    : hex;
-};
-
-const HYBRID_PUBLIC_KEY_FORMAT = /^0[67][0-9a-fA-F]{128}$/;
-
-// Buffer.from(hex) silently drops a trailing odd digit and anything after a non-hex character.
-const isHexBytes = (value) =>
-  isString(value) && value.length % 2 === 0 && HEX_FORMAT.test(value);
-
-const prepareSignedValue = (payload, options) => {
-  const hexOptions = flow(
-    sanitizeOptions,
-    ensureStringified,
-    hashAndEncodeHex,
-  )(options);
-  const hexPayload = flow(
-    sanitizePayload,
-    ensureStringified,
-    hashAndEncodeHex,
-  )(payload);
-  return Buffer.from(`${hexOptions}${hexPayload}`);
-};
-
-const sanitizeOptions = (options) => {
-  const objOptions = !isString(options) ? options : JSON.parse(options);
-  return omit(['jws'], objOptions);
-};
-
-const sanitizePayload = (payload) => {
-  const objPayload = !isString(payload) ? payload : JSON.parse(payload);
-  return omit(['proof'], objPayload);
-};
-
-const ensureStringified = (objJson) => {
-  return isString(objJson) ? objJson : JSON.stringify(objJson);
 };
 
 const hashAndEncodeHex = (value) => {
@@ -301,8 +201,6 @@ module.exports = {
   decrypt,
   encryptBuffer,
   decryptBuffer,
-  signPayload,
-  verifyPayload,
   hashAndEncodeHex,
   signAndEncodeBase64,
   verifyBase64Signature,

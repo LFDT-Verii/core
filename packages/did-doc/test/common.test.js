@@ -25,7 +25,6 @@ const {
   generateKeyPair,
   hexFromJwk,
   jwkFromSecp256k1Key,
-  verifyPayload,
 } = require('@verii/crypto');
 
 const {
@@ -33,7 +32,6 @@ const {
   signatureKeyType,
   generateDidInfo,
   generatePublicKeySection,
-  generateProof,
   extractVerificationJwk,
   extractVerificationKey,
 } = require('../src/common');
@@ -391,90 +389,6 @@ describe('DID Documents Common', () => {
         controller: 'CONTROLLER',
         publicKeyBase58: bs58.encode(Buffer.from('PUBLIC-KEY-HEX', 'hex')),
       });
-    });
-  });
-
-  describe('DID Proof Generation', () => {
-    const { privateKey, publicKey } = generateKeyPair({ format: 'jwk' });
-
-    it('should throw when payload is undefined', () => {
-      const result = () =>
-        generateProof(undefined, privateKey, 'VERIFICATION-METHOD');
-
-      expect(result).toThrow(Error);
-    });
-
-    it('should throw when payload is null', () => {
-      const result = () =>
-        generateProof(null, privateKey, 'VERIFICATION-METHOD');
-
-      expect(result).toThrow(Error);
-    });
-
-    it('should not attach the private key to the error of a null payload', () => {
-      let error;
-      try {
-        generateProof(null, privateKey, 'VERIFICATION-METHOD');
-      } catch (e) {
-        error = e;
-      }
-
-      expect(error).toEqual(
-        expect.objectContaining({ verificationMethod: 'VERIFICATION-METHOD' }),
-      );
-      expect(error).not.toHaveProperty('privateKey');
-    });
-
-    it('should throw when payload is an empty string', () => {
-      const result = () => generateProof('', privateKey, 'VERIFICATION-METHOD');
-
-      expect(result).toThrow(Error);
-    });
-
-    it('should throw when payload is not JSON', () => {
-      const payload = 'NOT_JSON';
-      const result = () =>
-        generateProof(payload, privateKey, 'VERIFICATION-METHOD');
-
-      expect(result).toThrow(Error);
-    });
-
-    it('should throw when private key is undefined', () => {
-      const payload = { field: 'value' };
-      const result = () =>
-        generateProof(payload, undefined, 'VERIFICATION-METHOD');
-
-      expect(result).toThrow(Error);
-    });
-
-    it('should throw when private key is null', () => {
-      const payload = { field: 'value' };
-      const result = () => generateProof(payload, null, 'VERIFICATION-METHOD');
-
-      expect(result).toThrow(Error);
-    });
-
-    it('should throw when private key is an empty string', () => {
-      const payload = { field: 'value' };
-      const result = () => generateProof(payload, '', 'VERIFICATION-METHOD');
-
-      expect(result).toThrow(Error);
-    });
-
-    it('should generate a JsonWebKey2020 proof signed with a private JWK', () => {
-      const payload = { field: 'value' };
-      const proof = generateProof(payload, privateKey, 'VERIFICATION-METHOD');
-
-      expect(proof).toEqual({
-        type: signatureKeyType,
-        proofPurpose: 'assertionMethod',
-        created: proof.created,
-        verificationMethod: 'VERIFICATION-METHOD',
-        jws: expect.any(String),
-      });
-      expect(
-        verifyPayload(payload, proof.jws, hexFromJwk(publicKey, false), proof),
-      ).toEqual(true);
     });
   });
 });
