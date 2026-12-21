@@ -41,6 +41,8 @@ const EXPECTED_OPENID4VCI_SUMMARIES = {
     'Get OpenID4VCI authorization server metadata',
   'GET /.well-known/openid-credential-issuer/r/{tenantId}':
     'Get OpenID4VCI credential issuer metadata',
+  'GET /r/{tenantId}/oauth/jwks.json':
+    'Get the OpenID4VCI authorization server JWK Set',
   'POST /r/{tenantId}/oauth/token': 'Create an OpenID4VCI access token',
   'POST /r/{tenantId}/openid4vc/credential': 'Create an OpenID4VCI credential',
   'POST /r/{tenantId}/openid4vc/deferred_credential':
@@ -180,6 +182,10 @@ const EXPECTED_OPERATION_METADATA = {
     'OpenID4VCI',
     'getOpenid4vciCredentialIssuerMetadata',
   ],
+  'GET /r/{tenantId}/oauth/jwks.json': [
+    'OpenID4VCI',
+    'getOpenid4vciAuthorizationServerJwks',
+  ],
   'POST /r/{tenantId}/oauth/token': [
     'OpenID4VCI',
     'createOpenid4vciAccessToken',
@@ -295,6 +301,7 @@ const EXPECTED_DOCUMENTS = {
     operations: [
       'GET /.well-known/oauth-authorization-server/r/{tenantId}',
       'GET /.well-known/openid-credential-issuer/r/{tenantId}',
+      'GET /r/{tenantId}/oauth/jwks.json',
       'POST /r/{tenantId}/oauth/token',
       'POST /r/{tenantId}/openid4vc/credential',
       'POST /r/{tenantId}/openid4vc/deferred_credential',

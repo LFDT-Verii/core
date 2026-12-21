@@ -25,6 +25,7 @@ const constructTenant = async (
   persistTenant,
   persistKey,
   tenantOverrides = {},
+  { exchangesKeyCurve, exchangesKeyJwkOverrides } = {},
 ) => {
   const tenant = await persistTenant(tenantOverrides);
   const issuerKeyPair = generateKeyPair({ format: 'jwk' });
@@ -32,6 +33,19 @@ const constructTenant = async (
     tenant,
     key: issuerKeyPair.privateKey,
   });
+  // Keep the factory's legacy algorithm metadata even with a different JWK curve.
+  const exchangesKey = exchangesKeyCurve
+    ? await persistKey({
+        tenant,
+        key: {
+          ...generateKeyPair({ curve: exchangesKeyCurve, format: 'jwk' })
+            .privateKey,
+          ...exchangesKeyJwkOverrides,
+        },
+        kidFragment: '#exchanges-key',
+        purposes: [KeyPurposes.EXCHANGES],
+      })
+    : issuerKey;
   const holderAccessTokensSecret = nanoid(16);
   const holderAccessTokensKey = await persistKey({
     tenant,
@@ -48,7 +62,7 @@ const constructTenant = async (
       ['encryptedJwk', 'purposes'],
       issuerKey,
     ),
-    [KeyPurposes.EXCHANGES]: omit(['encryptedJwk'], issuerKey),
+    [KeyPurposes.EXCHANGES]: omit(['encryptedJwk'], exchangesKey),
     [CihKeyPurposes.HOLDER_ACCESS_TOKENS]: omit(
       ['encryptedJwk', 'encryptedSecret', 'purposes'],
       holderAccessTokensKey,
@@ -64,7 +78,13 @@ const constructTenant = async (
         },
       },
     );
-  return { tenant, issuerKeyPair, issuerKey, holderAccessTokensSecret };
+  return {
+    tenant,
+    exchangesKey,
+    issuerKeyPair,
+    issuerKey,
+    holderAccessTokensSecret,
+  };
 };
 
 module.exports = { constructTenant };

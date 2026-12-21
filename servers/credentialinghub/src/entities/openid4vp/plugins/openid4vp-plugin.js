@@ -24,6 +24,8 @@ const {
 } = require('@openid4vc/oauth2');
 const { KeyPurposes } = require('@verii/crypto');
 const { toDidUrl } = require('@verii/did-doc');
+const { algFromJwk } = require('@verii/jwt');
+const { createExchangeKeySigner } = require('../../keys');
 
 const openid4vpPlugin = async (fastify) => {
   fastify.decorateRequest(
@@ -78,21 +80,21 @@ const getOpenid4vpValidationErrorDescription = (error) => {
 };
 
 const buildVerifier = (context) => {
-  const { tenant } = context;
+  const { kms, tenant } = context;
   const exchangesKey = tenant.keysByPurpose[KeyPurposes.EXCHANGES];
   const signer = {
     method: 'did',
     didUrl: toDidUrl(tenant.did, exchangesKey.kidFragment),
-    alg: 'ES256K',
+    alg: algFromJwk(exchangesKey.publicJwk),
     kid: toDidUrl(tenant.did, exchangesKey.kidFragment),
   };
   const verifier = new Openid4vpVerifier({
     callbacks: {
-      signJwt: (jwtSigner, jwt) => signJwt(jwtSigner, jwt, context),
+      signJws: createExchangeKeySigner(kms, exchangesKey),
       encryptJwe: () => {
         throw new Error('OpenID4VP encrypted responses are not supported');
       },
-      verifyJwt: () => {
+      verifyJws: () => {
         throw new Error('OpenID4VP response verification is not implemented');
       },
       decryptJwe: () => {
@@ -111,7 +113,7 @@ const buildVerifier = (context) => {
     expiresInSeconds,
     walletNonce,
   }) => {
-    const { jar } = await verifier.createOpenId4vpAuthorizationRequest({
+    const { jar } = await verifier.createOpenid4vpAuthorizationRequest({
       authorizationRequestPayload,
       wallet: { expectedNonce: walletNonce },
       jar: {
@@ -149,21 +151,6 @@ const buildVerifier = (context) => {
   };
 
   return { createAuthorizationRequestJwt, parseAuthorizationResponse };
-};
-
-const signJwt = async (jwtSigner, { header, payload }, context) => {
-  const { kms, tenant } = context;
-  const exchangesKey = tenant.keysByPurpose[KeyPurposes.EXCHANGES];
-  const jwt = await kms.signJwt(payload, exchangesKey._id, {
-    alg: jwtSigner.alg,
-    kid: header.kid,
-    typ: header.typ,
-  });
-
-  return {
-    jwt,
-    signerJwk: exchangesKey.publicJwk,
-  };
 };
 
 module.exports = {

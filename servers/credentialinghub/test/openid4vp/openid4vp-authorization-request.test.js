@@ -50,7 +50,6 @@ describe('openid4vp > authorization request', () => {
 
   let tenant;
   let relyingPartyKey;
-  let relyingPartyKeyPair;
 
   let persistTenant;
   let persistKey;
@@ -67,11 +66,10 @@ describe('openid4vp > authorization request', () => {
 
     await mongoDb().collection('tenants').deleteMany({});
     await mongoDb().collection('keys').deleteMany({});
-    ({
-      tenant,
-      issuerKey: relyingPartyKey,
-      issuerKeyPair: relyingPartyKeyPair,
-    } = await constructTenant(persistTenant, persistKey));
+    ({ tenant, exchangesKey: relyingPartyKey } = await constructTenant(
+      persistTenant,
+      persistKey,
+    ));
   });
 
   beforeEach(async () => {
@@ -134,7 +132,6 @@ describe('openid4vp > authorization request', () => {
       requestId,
       tenant,
       relyingPartyKey,
-      relyingPartyKeyPair,
       relyingPartyService,
       dbExchange,
       walletNonce,
@@ -148,45 +145,58 @@ describe('openid4vp > authorization request', () => {
     ]);
   });
 
-  it('should create an authorization request JWT from an existing depot reference', async () => {
-    const relyingPartyService = await persistRelyingPartyService({
-      tenant,
-      description: 'Presentation Disclosure',
-      presentationDefinition: testPresentationDefinition,
-    });
-    const depot = await persistDepot({
-      tenant,
-      service: relyingPartyService,
-    });
+  [
+    ['secp256k1', 'ES256K'],
+    ['P-256', 'ES256'],
+  ].forEach(([curve, expectedAlg]) => {
+    it(`should create a verifiable ${expectedAlg} authorization request JWT from an existing depot reference`, async () => {
+      const { tenant: requestTenant, exchangesKey } = await constructTenant(
+        persistTenant,
+        persistKey,
+        {},
+        { exchangesKeyCurve: curve },
+      );
+      const relyingPartyService = await persistRelyingPartyService({
+        tenant: requestTenant,
+        description: 'Presentation Disclosure',
+        presentationDefinition: testPresentationDefinition,
+      });
+      const depot = await persistDepot({
+        tenant: requestTenant,
+        service: relyingPartyService,
+      });
 
-    const requestId = `d-${depot._id}`;
-    const walletNonce = 'qPmxiNFCR3QTm19POc8u';
-    const response = await injectAuthorizationRequest({
-      fastify,
-      tenant,
-      requestId,
-      walletNonce,
+      const requestId = `d-${depot._id}`;
+      const walletNonce = 'qPmxiNFCR3QTm19POc8u';
+      const response = await injectAuthorizationRequest({
+        fastify,
+        tenant: requestTenant,
+        requestId,
+        walletNonce,
+      });
+
+      expect(response.statusCode).toEqual(200);
+      expect(await mongoDb().collection('depots').countDocuments({})).toEqual(
+        1,
+      );
+
+      const dbExchange = await mongoDb()
+        .collection('exchanges')
+        .findOne({ serviceId: new ObjectId(relyingPartyService._id) });
+      expect(dbExchange.depotId).toEqual(new ObjectId(depot._id));
+
+      await expectVerifiedAuthorizationRequestJwt({
+        jwt: response.body,
+        requestId,
+        tenant: requestTenant,
+        relyingPartyKey: exchangesKey,
+        relyingPartyService,
+        dbExchange,
+        walletNonce,
+        expectedAlg,
+      });
+      expect(mockHttpClient.get.mock.calls).toHaveLength(0);
     });
-
-    expect(response.statusCode).toEqual(200);
-    expect(await mongoDb().collection('depots').countDocuments({})).toEqual(1);
-
-    const dbExchange = await mongoDb()
-      .collection('exchanges')
-      .findOne({ serviceId: new ObjectId(relyingPartyService._id) });
-    expect(dbExchange.depotId).toEqual(new ObjectId(depot._id));
-
-    await expectVerifiedAuthorizationRequestJwt({
-      jwt: response.body,
-      requestId,
-      tenant,
-      relyingPartyKey,
-      relyingPartyKeyPair,
-      relyingPartyService,
-      dbExchange,
-      walletNonce,
-    });
-    expect(mockHttpClient.get.mock.calls).toHaveLength(0);
   });
 
   it('should replace a custom presentation definition id with the exchange id', async () => {
@@ -221,7 +231,6 @@ describe('openid4vp > authorization request', () => {
       requestId,
       tenant,
       relyingPartyKey,
-      relyingPartyKeyPair,
       relyingPartyService,
       dbExchange,
       walletNonce,
@@ -444,14 +453,15 @@ const expectVerifiedAuthorizationRequestJwt = async ({
   requestId,
   tenant,
   relyingPartyKey,
-  relyingPartyKeyPair,
   relyingPartyService,
   dbExchange,
   walletNonce,
+  expectedAlg = 'ES256K',
 }) => {
-  await expect(jwtVerify(jwt, relyingPartyKeyPair.publicKey)).resolves.toEqual({
+  const verified = await jwtVerify(jwt, relyingPartyKey.publicJwk);
+  expect(verified).toEqual({
     header: {
-      alg: 'ES256K',
+      alg: expectedAlg,
       kid: `${tenant.did}${relyingPartyKey.kidFragment}`,
       typ: 'oauth-authz-req+jwt',
     },
@@ -469,7 +479,7 @@ const expectVerifiedAuthorizationRequestJwt = async ({
   });
   const {
     payload: { exp, iat },
-  } = await jwtVerify(jwt, relyingPartyKeyPair.publicKey);
+  } = verified;
   expect(
     Math.abs(exp - iat - relyingPartyService.presentationRequestsExpireIn),
   ).toBeLessThanOrEqual(1);

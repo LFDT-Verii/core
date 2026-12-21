@@ -77,7 +77,7 @@ const createDeferredCredential = async (
 ) => {
   const openid4VciIssuer = await context.getOpenId4VciIssuer();
   const { transaction_id: transactionId } =
-    openid4VciIssuer.getDeferredCredentialRequest(
+    await openid4VciIssuer.getDeferredCredentialRequest(
       deferredCredentialRequestParameters,
     );
   const { transaction, depot } = await loadTransaction(transactionId, context);
