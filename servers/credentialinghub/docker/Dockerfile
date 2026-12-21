@@ -21,7 +21,7 @@ RUN pnpm --filter @verii/server-credentialing-hub... install --offline --prod --
 RUN pnpm --filter @verii/server-credentialing-hub --prod deploy --legacy /app/deploy
 
 FROM node:24.24.0-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202
-# The Hub runs on node alone, and npm's bundled packages carry most of the image's CVEs.
+# The Hub doesn't use npm, whose bundled dependencies carry known CVEs.
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 ARG IMAGE_VERSION="0.0.0-local"
 ARG IMAGE_REVISION="unknown"
