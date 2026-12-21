@@ -110,11 +110,9 @@ const verifyPayload = (payload, signature, publicKey, options) => {
     });
     const signedValue = prepareSignedValue(payload, options);
 
-    return crypto.verify(
-      'sha256',
-      signedValue,
-      key,
-      Buffer.from(signature, 'hex'),
+    return (
+      isHexBytes(signature) &&
+      crypto.verify('sha256', signedValue, key, Buffer.from(signature, 'hex'))
     );
   } catch (error) {
     // eslint-disable-next-line better-mutation/no-mutation
@@ -125,6 +123,10 @@ const verifyPayload = (payload, signature, publicKey, options) => {
     throw error;
   }
 };
+
+// Buffer.from(hex) silently drops a trailing odd digit and anything after a non-hex character.
+const isHexBytes = (value) =>
+  isString(value) && value.length % 2 === 0 && HEX_FORMAT.test(value);
 
 const prepareSignedValue = (payload, options) => {
   const hexOptions = flow(
