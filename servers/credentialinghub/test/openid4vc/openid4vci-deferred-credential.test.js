@@ -108,14 +108,7 @@ describe('openid4vc deferred credential test suite', () => {
 
     holderKeyPair = generateKeyPair({ format: 'jwk' });
     holderDid = getDidUriFromJwk(holderKeyPair.publicKey);
-    issuerService = await persistIssuerService({ tenant });
-    depot = await persistDepot({
-      tenant,
-      service: issuerService,
-      preauthCode: PREAUTH_CODE,
-      deferredCredentials: true,
-      expectedCredentialTypes: ['Employment', 'EmailV1.0'],
-    });
+    ({ issuerService, depot } = await persistDeferredDepot(tenant));
     authToken = await buildAuthToken(depot);
   });
 
@@ -158,30 +151,53 @@ describe('openid4vc deferred credential test suite', () => {
       );
     });
 
-    it('should issue a claimable credential with an access token verifiable against the tenant JWKS', async () => {
-      const credential = await persistCredential({ tenant, depot });
-      const token = await requestAccessToken();
-      const jwksResponse = await fastify.injectJson({
-        method: 'GET',
-        url: `/r/${tenant._id}/oauth/jwks.json`,
-      });
-      expect(jwksResponse.statusCode).toEqual(200);
-      const { kid } = jwtDecode(token).header;
-      expect(kid).toEqual(expect.any(String));
-      const publicJwk = jwksResponse.json.keys.find((key) => key.kid === kid);
-      expect(publicJwk).toEqual({
-        ...issuerKeyPair.publicKey,
-        kid,
-        alg: 'ES256K',
-        use: 'sig',
-      });
-      await jwtVerify(token, publicJwk);
+    [
+      ['secp256k1', 'ES256K'],
+      ['P-256', 'ES256'],
+    ].forEach(([curve, expectedAlg]) => {
+      it(`should issue a claimable credential with a ${expectedAlg} access token verifiable against the tenant JWKS`, async () => {
+        const { tenant: tokenTenant, exchangesKey } = await constructTenant(
+          persistTenant,
+          persistKey,
+          {},
+          { exchangesKeyCurve: curve },
+        );
+        const { depot: tokenDepot } = await persistDeferredDepot(tokenTenant);
+        const credential = await persistCredential({
+          tenant: tokenTenant,
+          depot: tokenDepot,
+        });
+        const tenantId = tokenTenant._id;
+        const token = await requestAccessToken(tenantId);
+        const jwksResponse = await fastify.injectJson({
+          method: 'GET',
+          url: `/r/${tenantId}/oauth/jwks.json`,
+        });
+        expect(jwksResponse.statusCode).toEqual(200);
+        const { alg, kid } = jwtDecode(token).header;
+        expect(kid).toEqual(expect.any(String));
+        const publicJwk = jwksResponse.json.keys.find((key) => key.kid === kid);
 
-      const response = await requestDeferredIdentifier({ token });
+        const response = await requestDeferredIdentifier({ tenantId, token });
 
-      expect(response.statusCode).toEqual(200);
-      expectCredentialResponse(response);
-      await expectIssued(credential, response);
+        expect({
+          alg,
+          publicJwk,
+          credentialStatus: response.statusCode,
+        }).toEqual({
+          alg: expectedAlg,
+          publicJwk: {
+            ...exchangesKey.publicJwk,
+            kid,
+            alg: expectedAlg,
+            use: 'sig',
+          },
+          credentialStatus: 200,
+        });
+        await jwtVerify(token, publicJwk);
+        expectCredentialResponse(response);
+        await expectIssued(credential, response);
+      });
     });
 
     it('should 400 with unknown_credential_identifier for a type the depot does not expect', async () => {
@@ -638,10 +654,22 @@ describe('openid4vc deferred credential test suite', () => {
       },
     );
 
-  const requestAccessToken = async () => {
+  const persistDeferredDepot = async (depotTenant) => {
+    const service = await persistIssuerService({ tenant: depotTenant });
+    const deferredDepot = await persistDepot({
+      tenant: depotTenant,
+      service,
+      preauthCode: PREAUTH_CODE,
+      deferredCredentials: true,
+      expectedCredentialTypes: ['Employment', 'EmailV1.0'],
+    });
+    return { issuerService: service, depot: deferredDepot };
+  };
+
+  const requestAccessToken = async (tenantId = tenant._id) => {
     const response = await fastify.inject({
       method: 'POST',
-      url: `/r/${tenant._id}/oauth/token`,
+      url: `/r/${tenantId}/oauth/token`,
       body: `grant_type=urn:ietf:params:oauth:grant-type:pre-authorized_code&pre-authorized_code=${PREAUTH_CODE}`,
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
@@ -651,19 +679,19 @@ describe('openid4vc deferred credential test suite', () => {
     return response.json().access_token;
   };
 
-  const requestNonce = async () => {
+  const requestNonce = async (tenantId) => {
     const response = await fastify.injectJson({
       method: 'POST',
-      url: `/r/${tenant._id}/openid4vc/nonce`,
+      url: `/r/${tenantId}/openid4vc/nonce`,
     });
     return response.json.c_nonce;
   };
 
-  const buildProof = async (nonce) => ({
+  const buildProof = async (nonce, tenantId = tenant._id) => ({
     proof_type: 'jwt',
     jwt: await jwtSign(
       {
-        aud: `https://localhost.test/r/${tenant._id}`,
+        aud: `https://localhost.test/r/${tenantId}`,
         nonce,
         iss: holderDid,
       },
@@ -672,10 +700,15 @@ describe('openid4vc deferred credential test suite', () => {
     ),
   });
 
-  const requestCredential = (proof, credentialIdentifier, token = authToken) =>
+  const requestCredential = (
+    proof,
+    credentialIdentifier,
+    token = authToken,
+    tenantId = tenant._id,
+  ) =>
     fastify.injectJson({
       method: 'POST',
-      url: `/r/${tenant._id}/openid4vc/credential`,
+      url: `/r/${tenantId}/openid4vc/credential`,
       headers: { authorization: `Bearer ${token}` },
       payload: {
         credential_identifier: credentialIdentifier,
@@ -685,12 +718,14 @@ describe('openid4vc deferred credential test suite', () => {
 
   const requestDeferredIdentifier = async ({
     credentialIdentifier = 'deferred:Employment',
+    tenantId = tenant._id,
     token = authToken,
   } = {}) =>
     requestCredential(
-      await buildProof(await requestNonce()),
+      await buildProof(await requestNonce(tenantId), tenantId),
       credentialIdentifier,
       token,
+      tenantId,
     );
 
   const requestDeferredCredential = (
