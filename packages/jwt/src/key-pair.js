@@ -47,4 +47,4 @@ const isMatchingKeyPair = async (privateJwk, publicJwk) => {
   }
 };
 
-module.exports = { isMatchingKeyPair, publicJwkFromPrivateJwk };
+module.exports = { algFromJwk, isMatchingKeyPair, publicJwkFromPrivateJwk };

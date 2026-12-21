@@ -21,13 +21,14 @@
  * @import { Context, Id, KMS, KeySpec, KmsKey, KmsSecret, ImportableKey, ImportableSecret } from "../../types/types"
  */
 
+const crypto = require('crypto');
 const {
   generateJWAKeyPair,
   encrypt,
   decrypt,
   hexFromJwk,
 } = require('@verii/crypto');
-const { jwtSign, jwtVerify } = require('@verii/jwt');
+const { algFromJwk, jwtSign, jwtVerify } = require('@verii/jwt');
 const { isEmpty, omit } = require('lodash/fp');
 const kmsRepo = require('./repo');
 const { defaultRepoOptions } = require('./default-repo-options');
@@ -172,6 +173,28 @@ const initDbKms = (fastify, kmsOptions = {}) => {
     };
 
     /**
+     * Sign bytes, such as the signing input of a JWS
+     * @param {Uint8Array} data the bytes to sign
+     * @param {Id} keyId the key id to sign with
+     * @param {string} alg the JWS algorithm to sign with
+     * @returns {Promise<Buffer>} the signature in its JWS encoding
+     */
+    const signBytes = async (data, keyId, alg) => {
+      if (!['ES256', 'ES256K', 'RS256'].includes(alg)) {
+        throw new Error(`Unsupported JWS algorithm ${alg}`);
+      }
+      const key = await loadKey(keyId);
+      if (algFromJwk(key[repoOptions.keyProp]) !== alg) {
+        throw new Error(`JWS algorithm ${alg} does not match key ${keyId}`);
+      }
+      return crypto.sign('sha256', data, {
+        key: key[repoOptions.keyProp],
+        format: 'jwk',
+        dsaEncoding: 'ieee-p1363',
+      });
+    };
+
+    /**
      * Verify a JWT
      * @param {string} jwt the jwt to verify
      * @param {Id} keyId the key id to verify with
@@ -221,6 +244,7 @@ const initDbKms = (fastify, kmsOptions = {}) => {
       importSecret,
       deleteKeyOrSecret,
       exportKeyOrSecret,
+      signBytes,
       signJwt,
       verifyJwt,
       encryptString,
