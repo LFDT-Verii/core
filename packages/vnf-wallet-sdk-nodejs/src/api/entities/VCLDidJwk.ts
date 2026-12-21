@@ -1,5 +1,4 @@
 /* eslint-disable max-classes-per-file */
-import { base64url, exportJWK } from 'jose';
 import { KeyPairKeyObjectResult } from 'crypto';
 import VCLPublicJwk from './VCLPublicJwk';
 import { Dictionary } from '../VCLTypes';
@@ -30,14 +29,16 @@ export default class VCLDidJwk {
         static generateDidJwk = async (ecKey: KeyPairKeyObjectResult) => {
             // canonicalize is ESM-only; a static import compiles to require() under module Node16
             const { default: canonicalize } = await import('canonicalize');
-            const publicJwk = await exportJWK(ecKey.publicKey);
-            return `${VCLDidJwk.DidJwkPrefix}${base64url.encode(
+            const publicJwk = ecKey.publicKey.export({ format: 'jwk' });
+            return `${VCLDidJwk.DidJwkPrefix}${Buffer.from(
                 canonicalize(publicJwk)!,
-            )}`;
+            ).toString('base64url')}`;
         };
 
-        static generateKidFromDidJwk = (ecKey: KeyPairKeyObjectResult) => {
-            return `${this.generateDidJwk(ecKey)}${VCLDidJwk.DidJwkSuffix}`;
+        static generateKidFromDidJwk = async (
+            ecKey: KeyPairKeyObjectResult,
+        ): Promise<string> => {
+            return `${await VCLDidJwk.Utils.generateDidJwk(ecKey)}${VCLDidJwk.DidJwkSuffix}`;
         };
     };
 

@@ -2623,9 +2623,6 @@ importers:
       canonicalize:
         specifier: ^5.1.0
         version: 5.1.0
-      jose:
-        specifier: ^5.10.0
-        version: 5.10.0
       pino:
         specifier: ^10.4.0
         version: 10.4.0

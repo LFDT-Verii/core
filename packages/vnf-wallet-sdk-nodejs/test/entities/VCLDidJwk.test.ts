@@ -21,6 +21,9 @@ describe('VCLDidJwk', () => {
         y: 'pQTRa7Gkqc5kj6odeMqpgV5T4LjbZa4F5KTu2JDrWnc',
         x: 'r9fya52IlmTo3ybS0w_GefeQ_RX2EH_HJmSWqYYO2JY',
     };
+    const key = {
+        publicKey: createPublicKey({ key: expectedPublicJwk, format: 'jwk' }),
+    } as KeyPairKeyObjectResult;
 
     test('creates a public JWK from a string', () => {
         subject = VCLDidJwk.fromString(DidJwkMocks.DidJwkStr);
@@ -43,15 +46,16 @@ describe('VCLDidJwk', () => {
     });
 
     test('generates the did:jwk of a public key from its canonical JWK', async () => {
-        const publicKey = createPublicKey({
-            key: expectedPublicJwk,
-            format: 'jwk',
-        });
-
-        const did = await VCLDidJwk.Utils.generateDidJwk({
-            publicKey,
-        } as KeyPairKeyObjectResult);
+        const did = await VCLDidJwk.Utils.generateDidJwk(key);
 
         expect(did).toEqual(expectedDid);
+    });
+
+    test('generates the kid of a public key from its did:jwk', async () => {
+        const kid = await VCLDidJwk.Utils.generateKidFromDidJwk(key);
+        const did = await VCLDidJwk.Utils.generateDidJwk(key);
+
+        expect(kid).toEqual(expectedKid);
+        expect(kid).toEqual(`${did}#0`);
     });
 });
