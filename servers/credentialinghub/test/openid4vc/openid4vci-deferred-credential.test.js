@@ -189,7 +189,7 @@ describe('openid4vc deferred credential test suite', () => {
           keys: [{ kty, crv, x, y, kid, alg: expectedAlg, use: 'sig' }],
         });
         const jwk = jwksResponse.json.keys.find((key) => key.kid === kid);
-        await jwtVerify(token, jwk, { issuer });
+        await jwtVerify(token, jwk, { issuer, clockTolerance: 0 });
 
         const response = await requestDeferredIdentifier({ tenantId, token });
 
