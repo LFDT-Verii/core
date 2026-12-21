@@ -53,7 +53,11 @@ const { createExchangeKeySigner } = require('../../keys');
 const {
   getCredentialSigningAlgorithmsSupported,
 } = require('../../tenants/domain');
-const { generateCNonce, verifyProofNonce } = require('../domain');
+const {
+  generateCNonce,
+  openid4vcHash,
+  verifyProofNonce,
+} = require('../domain');
 
 const openid4vciPlugin = async (fastify) => {
   fastify.decorateRequest(
@@ -165,11 +169,6 @@ const buildIssuer = async (context) => {
     }
   };
 
-  const hash = (data, alg) =>
-    crypto
-      .createHash(alg.replace('-', '').toLowerCase())
-      .update(Buffer.from(data))
-      .digest();
   const clientAuthentication = (
     (_options) =>
     ({ body }) => {
@@ -182,7 +181,7 @@ const buildIssuer = async (context) => {
       verifyJws,
       parseXwwwFormUrlEncoded: (text) =>
         Object.fromEntries(Array.from(new URLSearchParams(text).entries())),
-      hash,
+      hash: openid4vcHash,
       generateRandom,
       clientAuthentication,
     },
@@ -190,7 +189,7 @@ const buildIssuer = async (context) => {
   const authorizationServer = new Oauth2AuthorizationServer({
     callbacks: {
       signJws: createExchangeKeySigner(kms, exchangesKey),
-      hash,
+      hash: openid4vcHash,
       verifyJws,
       generateRandom,
       clientAuthentication,
