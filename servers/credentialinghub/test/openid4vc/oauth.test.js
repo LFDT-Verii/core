@@ -24,7 +24,7 @@ mock.module('@verii/http-client', { namedExports: mockHttpClientModule });
 
 const { mongoDb } = require('@spencejs/spence-mongo-repos');
 const { ObjectId } = require('mongodb');
-const { jwtVerify } = require('@verii/jwt');
+const { jwkThumbprint, jwtVerify } = require('@verii/jwt');
 const { initKeyFactory } = require('../../src/entities/keys');
 const { initTenantFactory } = require('../../src/entities/tenants');
 const {
@@ -371,13 +371,14 @@ describe('OAuth test suite', () => {
         expect(decodedJwt).toEqual({
           header: {
             alg: 'ES256K',
-            typ: 'JWT',
+            kid: await jwkThumbprint(issuerKeyPair.publicKey),
+            typ: 'at+jwt',
           },
           payload: {
             aud: `https://localhost.test/r/${tenant._id}`,
             exp: expect.any(Number),
             iat: expect.any(Number),
-            iss: `https://localhost.test/r/${tenant._id}/oauth/authorize`,
+            iss: `https://localhost.test/r/${tenant._id}`,
             jti: expect.any(String),
             sub: `https://localhost.test/r/${tenant._id}`,
             depot_id: `${depot._id}`,

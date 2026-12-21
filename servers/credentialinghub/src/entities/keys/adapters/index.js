@@ -15,5 +15,6 @@
  *
  */
 module.exports = {
+  ...require('./create-exchange-key-signer'),
   ...require('./load-primary-account'),
 };

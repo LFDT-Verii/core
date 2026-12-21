@@ -18,12 +18,16 @@
 const cors = require('@fastify/cors');
 const { KeyPurposes } = require('@verii/crypto');
 const { toDidUrl } = require('@verii/did-doc');
+const { algFromJwk, jwkThumbprint } = require('@verii/jwt');
+const { pick } = require('lodash/fp');
 const {
   getCredentialIssuerMetadata,
   getAuthorizationServerMetadata,
 } = require('../../entities/openid4vci');
 
 const APPLICATION_JWT_MEDIA_TYPE = 'application/jwt';
+// The public key members of EC and RSA JWKs (RFC 7518 sections 6.2.1 and 6.3.1)
+const PUBLIC_KEY_MEMBERS = ['kty', 'crv', 'x', 'y', 'n', 'e'];
 const openid4vcMetadataController = async (fastify) => {
   fastify
     .register(cors, { origin: true })
@@ -74,6 +78,28 @@ const openid4vcMetadataController = async (fastify) => {
               expiresIn: '1w',
             },
           ),
+        };
+      },
+    )
+    .get(
+      '/r/:tenantId/oauth/jwks.json',
+      {
+        schema: fastify.autoSchema({
+          summary: 'Get the OpenID4VCI authorization server JWK Set',
+          operationId: 'getOpenid4vciAuthorizationServerJwks',
+        }),
+      },
+      async (req) => {
+        const exchangesKey = req.tenant.keysByPurpose[KeyPurposes.EXCHANGES];
+        return {
+          keys: [
+            {
+              ...pick(PUBLIC_KEY_MEMBERS, exchangesKey.publicJwk),
+              kid: await jwkThumbprint(exchangesKey.publicJwk),
+              alg: algFromJwk(exchangesKey.publicJwk),
+              use: 'sig',
+            },
+          ],
         };
       },
     );

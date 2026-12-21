@@ -43,11 +43,21 @@ const {
 const { ServiceCategories } = require('@verii/organizations-registry');
 const { KeyPurposes } = require('@verii/crypto');
 const { getJwkFromDidUri } = require('@verii/did-doc');
-const { jwtVerify, keyAlgorithmToJoseAlg } = require('@verii/jwt');
+const {
+  algFromJwk,
+  jwkThumbprint,
+  jwtVerify,
+  keyAlgorithmToJoseAlg,
+} = require('@verii/jwt');
+const { createExchangeKeySigner } = require('../../keys');
 const {
   getCredentialSigningAlgorithmsSupported,
 } = require('../../tenants/domain');
-const { generateCNonce, verifyProofNonce } = require('../domain');
+const {
+  generateCNonce,
+  openid4vcHash,
+  verifyProofNonce,
+} = require('../domain');
 
 const openid4vciPlugin = async (fastify) => {
   fastify.decorateRequest(
@@ -128,6 +138,9 @@ const openid4vciPlugin = async (fastify) => {
 
 const DEPOT_ID_CLAIM = 'depot_id';
 
+// Fastify has already parsed the body into an object
+const PARSED_REQUEST_CONTENT_TYPE = 'application/json';
+
 const verifyBearerToken = async (bearerValue, req) => {
   const { payload } = await jwtVerify(
     bearerValue,
@@ -144,16 +157,9 @@ const buildIssuer = async (context) => {
     config: { credentialExtensionsContextUrl },
   } = context;
 
+  const exchangesKey = tenant.keysByPurpose[KeyPurposes.EXCHANGES];
   const generateRandom = (bytes) => crypto.randomBytes(bytes);
-  const signJwt = async (signer, { payload }) => {
-    const exchangesKey = tenant.keysByPurpose[KeyPurposes.EXCHANGES];
-    const jwt = await kms.signJwt(payload, exchangesKey._id);
-    return {
-      jwt,
-      signerJwk: signer.publicJwk,
-    };
-  };
-  const verifyJwt = async (signer, { compact: jwt }) => {
+  const verifyJws = async (signer, { compact: jwt }) => {
     try {
       const signerJwk = getJwkFromDidUri(signer.didUrl);
       await jwtVerify(jwt, signerJwk);
@@ -163,8 +169,6 @@ const buildIssuer = async (context) => {
     }
   };
 
-  const hash = (data, alg) =>
-    crypto.createHash(alg.replace('-', '').toLowerCase()).update(data).digest();
   const clientAuthentication = (
     (_options) =>
     ({ body }) => {
@@ -174,20 +178,19 @@ const buildIssuer = async (context) => {
   )({ clientId: 'some-random-client-id' });
   const issuer = new Openid4vciIssuer({
     callbacks: {
-      signJwt,
-      verifyJwt,
+      verifyJws,
       parseXwwwFormUrlEncoded: (text) =>
         Object.fromEntries(Array.from(new URLSearchParams(text).entries())),
-      hash,
+      hash: openid4vcHash,
       generateRandom,
       clientAuthentication,
     },
   });
   const authorizationServer = new Oauth2AuthorizationServer({
     callbacks: {
-      signJwt,
-      hash,
-      verifyJwt,
+      signJws: createExchangeKeySigner(kms, exchangesKey),
+      hash: openid4vcHash,
+      verifyJws,
       generateRandom,
       clientAuthentication,
     },
@@ -292,47 +295,44 @@ const buildIssuer = async (context) => {
     const issuerMetadata = {
       credentialIssuer: { credential_issuer: openIdIssuer },
     };
-    const credentialRequest = issuer.parseCredentialRequest({
+    const jwtProofs = castArray(parameters.proofs?.jwt);
+    const credentialRequest = await issuer.parseCredentialRequest({
       issuerMetadata,
+      contentType: PARSED_REQUEST_CONTENT_TYPE,
       credentialRequest: {
         credential_identifier: parameters.credential_identifier,
-        proofs: {
-          jwt: castArray(parameters.proofs?.jwt),
-        },
+        // The library rejects empty proofs as an invalid request, not as an invalid proof
+        proofs: isEmpty(jwtProofs) ? undefined : { jwt: jwtProofs },
       },
     });
-    if (isEmpty(credentialRequest.proofs.jwt)) {
-      await issuer.verifyCredentialRequestJwtProof({
-        jwt: '',
-        issuerMetadata,
-        callbacks: {
-          verifyJwt,
-        },
-      });
-    }
     await Promise.all(
-      map(async (jwt) => {
-        const { payload } = await issuer.verifyCredentialRequestJwtProof({
-          jwt,
-          issuerMetadata,
-          callbacks: {
-            verifyJwt,
-          },
-        });
-        await verifyProofNonce(payload, openIdIssuer, context);
-      }, credentialRequest.proofs.jwt),
+      map(
+        async (jwt) => {
+          const { payload } = await issuer.verifyCredentialRequestJwtProof({
+            jwt,
+            issuerMetadata,
+          });
+          await verifyProofNonce(payload, openIdIssuer, context);
+        },
+        // Verifying an empty proof answers a missing proof with invalid_proof
+        credentialRequest.proofs?.jwt ?? [''],
+      ),
     );
     return credentialRequest;
   };
 
   // Response encryption isn't supported, so a request for it is rejected
-  const getDeferredCredentialRequest = (parameters) =>
-    issuer.parseDeferredCredentialRequest({
-      issuerMetadata: {
-        credentialIssuer: { credential_issuer: openIdIssuer },
-      },
-      deferredCredentialRequest: parameters,
-    }).deferredCredentialRequest;
+  const getDeferredCredentialRequest = async (parameters) => {
+    const { deferredCredentialRequest } =
+      await issuer.parseDeferredCredentialRequest({
+        issuerMetadata: {
+          credentialIssuer: { credential_issuer: openIdIssuer },
+        },
+        contentType: PARSED_REQUEST_CONTENT_TYPE,
+        deferredCredentialRequest: parameters,
+      });
+    return deferredCredentialRequest;
+  };
   const createDeferredCredentialResponse = async (options) => {
     const { deferredCredentialResponse } =
       await issuer.createDeferredCredentialResponse(options);
@@ -352,16 +352,11 @@ const buildIssuer = async (context) => {
     const authorizationServerMetadata = getAuthorizationServerMetadata();
     const accessTokenResponse =
       await authorizationServer.createAccessTokenResponse({
-        callbacks: {
-          signJwt,
-          generateRandom,
-          hash,
-        },
-        authorizationServer: authorizationServerMetadata.authorization_endpoint,
+        authorizationServer: authorizationServerMetadata.issuer,
         signer: {
-          method: 'jwk',
-          publicJwk: tenant.keysByPurpose[KeyPurposes.EXCHANGES].publicJwk,
-          alg: tenant.keysByPurpose[KeyPurposes.EXCHANGES].algorithm,
+          method: 'custom',
+          alg: algFromJwk(exchangesKey.publicJwk),
+          kid: await jwkThumbprint(exchangesKey.publicJwk),
         },
         expiresInSeconds,
         audience: authorizationServerMetadata.issuer,

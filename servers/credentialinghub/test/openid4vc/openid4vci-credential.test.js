@@ -269,9 +269,10 @@ describe('openid4vc credential test suite', () => {
       });
       it('should 400 with invalid_proof if the proof aud is another credential issuer', async () => {
         const cNonce = await requestNonce(tenant._id);
+        const otherCredentialIssuer = credentialIssuerOf(new ObjectId());
         const proof = await buildProof(holderDid, holderKeyPair, cNonce, {
           typ: 'openid4vci-proof+jwt',
-          aud: credentialIssuerOf(new ObjectId()),
+          aud: otherCredentialIssuer,
         });
 
         const response = await requestCredential(proof);
@@ -279,8 +280,8 @@ describe('openid4vc credential test suite', () => {
         expect(response.statusCode).toEqual(400);
         expect(response.json).toEqual({
           error: 'invalid_proof',
-          error_description:
-            "Error verifying credential request proof jwt. jwt 'aud' does not match expected value.",
+          error_description: `Error verifying credential request proof jwt.
+  - aud: The 'aud' claim '${otherCredentialIssuer}' does not match the expected value '${credentialIssuerOf(tenant._id)}' (claim_value_mismatch)`,
         });
         await expectCredentialNotIssued();
       });
@@ -296,7 +297,23 @@ describe('openid4vc credential test suite', () => {
         expect(response.statusCode).toEqual(400);
         expect(response.json).toEqual({
           error: 'invalid_proof',
-          error_description: 'Invalid proof',
+          error_description: `Invalid JWT payload
+  - aud: Invalid input (missing_value)`,
+        });
+        await expectCredentialNotIssued();
+      });
+      it('should 400 with invalid_proof if the proof is older than 330 seconds', async () => {
+        const cNonce = await requestNonce(tenant._id);
+        const proof = await buildProof(holderDid, holderKeyPair, cNonce, {
+          iat: getUnixTime(new Date()) - 331,
+        });
+
+        const response = await requestCredential(proof);
+
+        expect(response.statusCode).toEqual(400);
+        expect(response.json).toEqual({
+          error: 'invalid_proof',
+          error_description: expect.stringMatching(/\biat: .+ \(expired\)/),
         });
         await expectCredentialNotIssued();
       });
@@ -778,10 +795,16 @@ describe('openid4vc credential test suite', () => {
     didJwk,
     keyPair,
     challenge,
-    { useKid = true, typ = 'openid4vci-proof+jwt', ...payloadOverrides } = {},
+    {
+      useKid = true,
+      typ = 'openid4vci-proof+jwt',
+      iat,
+      ...payloadOverrides
+    } = {},
   ) => {
     const options = {
       alg: keyPair.publicKey.crv === 'P-256' ? 'ES256' : 'ES256K',
+      iat,
       typ,
     };
     if (useKid) {
