@@ -24,6 +24,7 @@ const {
 } = require('@openid4vc/oauth2');
 const { KeyPurposes } = require('@verii/crypto');
 const { toDidUrl } = require('@verii/did-doc');
+const { algFromJwk } = require('@verii/jwt');
 const { createExchangeKeySigner } = require('../../keys');
 
 const openid4vpPlugin = async (fastify) => {
@@ -84,7 +85,7 @@ const buildVerifier = (context) => {
   const signer = {
     method: 'did',
     didUrl: toDidUrl(tenant.did, exchangesKey.kidFragment),
-    alg: 'ES256K',
+    alg: algFromJwk(exchangesKey.publicJwk),
     kid: toDidUrl(tenant.did, exchangesKey.kidFragment),
   };
   const verifier = new Openid4vpVerifier({

@@ -44,6 +44,7 @@ const { ServiceCategories } = require('@verii/organizations-registry');
 const { KeyPurposes } = require('@verii/crypto');
 const { getJwkFromDidUri } = require('@verii/did-doc');
 const {
+  algFromJwk,
   jwkThumbprint,
   jwtVerify,
   keyAlgorithmToJoseAlg,
@@ -355,7 +356,7 @@ const buildIssuer = async (context) => {
         authorizationServer: authorizationServerMetadata.authorization_endpoint,
         signer: {
           method: 'custom',
-          alg: keyAlgorithmToJoseAlg(exchangesKey.algorithm),
+          alg: algFromJwk(exchangesKey.publicJwk),
           kid: await jwkThumbprint(exchangesKey.publicJwk),
         },
         expiresInSeconds,

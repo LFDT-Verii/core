@@ -18,7 +18,7 @@
 const cors = require('@fastify/cors');
 const { KeyPurposes } = require('@verii/crypto');
 const { toDidUrl } = require('@verii/did-doc');
-const { jwkThumbprint, keyAlgorithmToJoseAlg } = require('@verii/jwt');
+const { algFromJwk, jwkThumbprint } = require('@verii/jwt');
 const {
   getCredentialIssuerMetadata,
   getAuthorizationServerMetadata,
@@ -93,7 +93,7 @@ const openid4vcMetadataController = async (fastify) => {
             {
               ...exchangesKey.publicJwk,
               kid: await jwkThumbprint(exchangesKey.publicJwk),
-              alg: keyAlgorithmToJoseAlg(exchangesKey.algorithm),
+              alg: algFromJwk(exchangesKey.publicJwk),
               use: 'sig',
             },
           ],
