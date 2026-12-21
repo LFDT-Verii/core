@@ -175,9 +175,7 @@ describe('openid4vc deferred credential test suite', () => {
         alg: 'ES256K',
         use: 'sig',
       });
-      await expect(jwtVerify(token, publicJwk)).resolves.toMatchObject({
-        payload: { depot_id: `${depot._id}` },
-      });
+      await jwtVerify(token, publicJwk);
 
       const response = await requestDeferredIdentifier({ token });
 

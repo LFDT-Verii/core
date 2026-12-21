@@ -15,7 +15,7 @@
  *
  */
 const { after, before, describe, it } = require('node:test');
-const { constants, createPublicKey, verify } = require('node:crypto');
+const { constants, verify } = require('node:crypto');
 const { expect } = require('expect');
 
 const { env } = require('@spencejs/spence-config');
@@ -228,10 +228,8 @@ describe('db kms', () => {
 
         const signature = await kms.signBytes(data, id, alg);
 
-        const key = createPublicKey({ key: publicJwk, format: 'jwk' });
-        expect(
-          verify('sha256', data, { key, ...verificationOptions }, signature),
-        ).toBe(true);
+        const key = { key: publicJwk, format: 'jwk', ...verificationOptions };
+        expect(verify('sha256', data, key, signature)).toBe(true);
       });
     });
 
