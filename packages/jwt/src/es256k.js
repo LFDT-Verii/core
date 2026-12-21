@@ -49,6 +49,7 @@ const es256kJwtVerify = async (jwt, header, jwk, options) => {
 
 // Takes an UnsecuredJWT so that jose's builders set the claims.
 const es256kSign = async (unsecuredJwt, header, jwk) => {
+  assertNoCriticalHeader(header);
   const [, encodedPayload] = unsecuredJwt.encode().split('.');
   const signingInput = `${base64url.encode(JSON.stringify(header))}.${encodedPayload}`;
   const signature = await signAsync('sha256', Buffer.from(signingInput), {
@@ -60,11 +61,7 @@ const es256kSign = async (unsecuredJwt, header, jwk) => {
 
 const verifyCompactJws = async (jws, header, jwk, { algorithms }) => {
   assertAlgorithmAllowed(algorithms);
-  if (header.crit !== undefined) {
-    throw new errors.JOSENotSupported(
-      '"crit" (Critical) Header Parameter is not supported',
-    );
-  }
+  assertNoCriticalHeader(header);
   const [encodedHeader, encodedPayload, encodedSignature] =
     splitCompactJws(jws);
   const signingInput = `${encodedHeader}.${encodedPayload}`;
@@ -73,6 +70,14 @@ const verifyCompactJws = async (jws, header, jwk, { algorithms }) => {
     throw new errors.JWSSignatureVerificationFailed();
   }
   return encodedPayload;
+};
+
+const assertNoCriticalHeader = (header) => {
+  if (header.crit !== undefined) {
+    throw new errors.JOSENotSupported(
+      '"crit" (Critical) Header Parameter is not supported',
+    );
+  }
 };
 
 const assertAlgorithmAllowed = (algorithms) => {

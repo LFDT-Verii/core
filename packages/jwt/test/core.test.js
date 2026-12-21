@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-const { createPrivateKey, createPublicKey } = require('node:crypto');
+const { createPrivateKey, createPublicKey, sign } = require('node:crypto');
 const { before, describe, it, mock } = require('node:test');
 const { expect } = require('expect');
 
@@ -469,11 +469,20 @@ describe('JWT Tests', () => {
 
     it('should reject a critical header even when marked as understood', async () => {
       const options = { crit: { example: true } };
-      const criticalToken = await jwtSign(payload, secp256kKeyPair.privateKey, {
-        ...es256kHeader,
-        crit: ['example'],
-        example: true,
+      const signingInput = [
+        { ...es256kHeader, crit: ['example'], example: true },
+        payload,
+      ]
+        .map((part) => Buffer.from(JSON.stringify(part)).toString('base64url'))
+        .join('.');
+      const signature = sign('sha256', Buffer.from(signingInput), {
+        key: createPrivateKey({
+          key: secp256kKeyPair.privateKey,
+          format: 'jwk',
+        }),
+        dsaEncoding: 'ieee-p1363',
       });
+      const criticalToken = `${signingInput}.${signature.toString('base64url')}`;
       await expect(
         jwtVerify(criticalToken, secp256kKeyPair.publicKey, options),
       ).rejects.toBeInstanceOf(errors.JOSENotSupported);
