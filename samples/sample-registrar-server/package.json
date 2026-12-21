@@ -27,7 +27,7 @@
     "@fastify/helmet": "^13.2.0",
     "@fastify/sensible": "^6.0.7",
     "@fastify/swagger": "^9.9.2",
-    "@fastify/swagger-ui": "^6.1.2",
+    "@fastify/swagger-ui": "^6.1.5",
     "@spencejs/spence-mongo-repos": "^1.1.0",
     "@verii/auth": "workspace:*",
     "@verii/aws-clients": "workspace:*",
