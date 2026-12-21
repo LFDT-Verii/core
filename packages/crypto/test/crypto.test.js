@@ -297,6 +297,10 @@ describe('Crypto tests', () => {
       ['a malformed signature', { signed: '3000' }],
       ['a truncated signature', { signed: signature.slice(0, -2) }],
       ['an empty signature', { signed: '' }],
+      ['a non-hex suffix', { signed: `${signature}zz` }],
+      ['an extra hex digit', { signed: `${signature}0` }],
+      ['a non-hex prefix', { signed: `zz${signature}` }],
+      ['an uppercase signature', { signed: signature.toUpperCase() }, true],
     ].forEach(
       ([
         description,
@@ -306,9 +310,12 @@ describe('Crypto tests', () => {
           key = publicKey,
           proofOptions = options,
         },
+        expected = false,
       ]) => {
-        it(`should return false for ${description}`, () => {
-          expect(verifyPayload(input, signed, key, proofOptions)).toBe(false);
+        it(`should return ${expected} for ${description}`, () => {
+          expect(verifyPayload(input, signed, key, proofOptions)).toBe(
+            expected,
+          );
         });
       },
     );
