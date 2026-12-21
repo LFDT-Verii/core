@@ -21,12 +21,11 @@ const { expect } = require('expect');
 const {
   jwtVerify: joseJwtVerify,
   generateKeyPair: joseGenerateKeyPair,
-  CompactSign,
   SignJWT,
   errors,
   exportJWK,
 } = require('jose');
-const { generateKeyPair } = require('@verii/crypto');
+const { generateJWAKeyPair, generateKeyPair } = require('@verii/crypto');
 const { nanoid } = require('nanoid');
 const { URLSAFE_BASE64_FORMAT } = require('@verii/test-regexes');
 const {
@@ -65,11 +64,7 @@ describe('JWT Tests', () => {
   let hs384JoseSecret;
   before(async () => {
     secp256kKeyPair = generateKeyPair({ format: 'jwk' });
-    rs256KeyPair = generateKeyPair({
-      format: 'jwk',
-      type: 'rsa',
-      modulusLength: 2048,
-    });
+    rs256KeyPair = generateJWAKeyPair('RS256');
     es256JoseKeyPair = await joseGenerateKeyPair('ES256');
     es256KeyPair = {
       privateKey: await exportJWK(es256JoseKeyPair.privateKey),
@@ -159,7 +154,6 @@ describe('JWT Tests', () => {
         reference.split('.').slice(0, 2),
       );
       const verified = await joseJwtVerify(actual, publicKey, { currentDate });
-      expect(verified.protectedHeader).toEqual(protectedHeader);
       const expected = { header: protectedHeader, payload: verified.payload };
       await expect(
         jwtVerify(reference, secp256kKeyPair.publicKey, { currentDate }),
@@ -178,16 +172,10 @@ describe('JWT Tests', () => {
       expect(tokens.some(hasHighS)).toEqual(true);
     });
 
-    it('should treat a sign method on the JWT payload as a regular property', async () => {
-      const token = await jwtSign(
-        { ...payload, sign: () => null },
-        secp256kKeyPair.privateKey,
-        { iat },
-      );
-      expect(jwtDecode(token)).toEqual({
-        header: es256kHeader,
-        payload: { ...payload, iat },
-      });
+    it('should reject a pre-built SignJWT as the payload', async () => {
+      await expect(
+        jwtSign(new SignJWT(payload), secp256kKeyPair.privateKey),
+      ).rejects.toBeInstanceOf(TypeError);
     });
 
     it('should generate a ed25519 jwt', async () => {
@@ -291,22 +279,31 @@ describe('JWT Tests', () => {
   });
 
   describe('Verify JWT', () => {
+    const [highSFixture] = jose5Fixtures;
     for (const {
       name,
       highS,
       token,
       publicJwk,
       payload: claims,
-    } of jose5Fixtures) {
-      it(`should verify the jose 5 ${name} fixture as JWT and JWS`, async () => {
+      key = publicJwk,
+    } of [
+      ...jose5Fixtures,
+      {
+        ...highSFixture,
+        name: 'high-S with an unusable private JWK member',
+        key: { ...highSFixture.publicJwk, d: 'AA' },
+      },
+    ]) {
+      it(`should verify the jose 5 fixture as JWT and JWS (${name})`, async () => {
         expect(hasHighS(token)).toEqual(highS);
         const expected = { header: es256kHeader, payload: claims };
-        await expect(jwtVerify(token, publicJwk)).resolves.toEqual(expected);
-        await expect(jwsVerify(token, publicJwk)).resolves.toEqual(expected);
+        await expect(jwtVerify(token, key)).resolves.toEqual(expected);
+        await expect(jwsVerify(token, key)).resolves.toEqual(expected);
       });
     }
 
-    const rejectedClaims = [
+    const rejectedCases = [
       [
         'exp at the default tolerance boundary',
         { exp: iat - 120 },
@@ -343,9 +340,17 @@ describe('JWT Tests', () => {
         { algorithms: ['ES256'] },
         errors.JOSEAlgNotAllowed,
       ],
+      ['algorithms set to null', {}, { algorithms: null }, TypeError],
+      ['algorithms set to a string', {}, { algorithms: 'ES256K' }, TypeError],
+      [
+        'algorithms set to a mixed array',
+        {},
+        { algorithms: ['ES256K', 1] },
+        TypeError,
+      ],
     ];
 
-    rejectedClaims.forEach(([label, claims, options, ErrorClass]) => {
+    rejectedCases.forEach(([label, claims, options, ErrorClass]) => {
       it(`should match jose 5's rejection of ${label}`, async () => {
         const token = await jwtSign(
           { ...payload, ...claims },
@@ -361,12 +366,15 @@ describe('JWT Tests', () => {
           { clockTolerance: '120s', currentDate, ...options },
         ).catch((error) => error);
         expect(reference).toBeInstanceOf(ErrorClass);
-        await expect(
-          jwtVerify(token, secp256kKeyPair.publicKey, {
-            currentDate,
-            ...options,
-          }),
-        ).rejects.toMatchObject({
+        const error = await jwtVerify(token, secp256kKeyPair.publicKey, {
+          currentDate,
+          ...options,
+        }).catch((reason) => reason);
+        expect({
+          constructor: error.constructor,
+          code: error.code,
+          message: error.message,
+        }).toEqual({
           constructor: ErrorClass,
           code: reference.code,
           message: reference.message,
@@ -433,7 +441,7 @@ describe('JWT Tests', () => {
     const { token, publicJwk } = jose5Fixtures[0];
     const [encodedHeader, encodedPayload] = token.split('.');
     const signatureError = {
-      name: 'JWSSignatureVerificationFailed',
+      constructor: errors.JWSSignatureVerificationFailed,
       code: 'ERR_JWS_SIGNATURE_VERIFICATION_FAILED',
       message: 'signature verification failed',
     };
@@ -441,18 +449,15 @@ describe('JWT Tests', () => {
     const invalidSignatures = [
       [
         'a tampered payload',
-        () => [tamperJwt(token, { sub: 'other-holder' }), publicJwk],
+        tamperJwt(token, { sub: 'other-holder' }),
+        publicJwk,
       ],
-      ['the wrong key', () => [token, secp256kKeyPair.publicKey]],
-      [
-        'a short signature',
-        () => [`${encodedHeader}.${encodedPayload}.AQ`, publicJwk],
-      ],
+      ['the wrong key', token, jose5Fixtures[1].publicJwk],
+      ['a short signature', `${encodedHeader}.${encodedPayload}.AQ`, publicJwk],
     ];
 
-    for (const [label, getInputs] of invalidSignatures) {
+    for (const [label, invalidToken, key] of invalidSignatures) {
       it(`should reject ${label} with the jose signature error`, async () => {
-        const [invalidToken, key] = getInputs();
         await expect(jwtVerify(invalidToken, key)).rejects.toMatchObject(
           signatureError,
         );
@@ -464,19 +469,11 @@ describe('JWT Tests', () => {
 
     it('should reject a critical header even when marked as understood', async () => {
       const options = { crit: { example: true } };
-      const privateKey = createPrivateKey({
-        key: secp256kKeyPair.privateKey,
-        format: 'jwk',
+      const criticalToken = await jwtSign(payload, secp256kKeyPair.privateKey, {
+        ...es256kHeader,
+        crit: ['example'],
+        example: true,
       });
-      const criticalToken = await new CompactSign(
-        Buffer.from(JSON.stringify(payload)),
-      )
-        .setProtectedHeader({
-          ...es256kHeader,
-          crit: ['example'],
-          example: true,
-        })
-        .sign(privateKey, options);
       await expect(
         jwtVerify(criticalToken, secp256kKeyPair.publicKey, options),
       ).rejects.toBeInstanceOf(errors.JOSENotSupported);
