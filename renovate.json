@@ -34,8 +34,8 @@
         "optionalDependencies"
       ],
       "matchCurrentValue": "/^[~^]?[1-9]\\d*\\.\\d+\\.\\d+$/",
-      "rangeStrategy": "bump",
-      "description": "Keep stable npm v1+ semver dependencies current in package manifests so shared pnpm lockfile refreshes don't split into lockfile-only PRs."
+      "rangeStrategy": "update-lockfile",
+      "description": "Update in-range releases only in pnpm-lock.yaml so published library floors stay where they are. Applies repo-wide so a dependency shared by libraries and servers updates through one mechanism."
     },
     {
       "matchDatasources": [
