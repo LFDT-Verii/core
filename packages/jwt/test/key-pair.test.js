@@ -11,19 +11,15 @@ const generateJwks = (type, options) => {
   };
 };
 
-const generateSecp256k1Jwks = () =>
-  generateJwks('ec', { namedCurve: 'secp256k1' });
-const generateP256Jwks = () => generateJwks('ec', { namedCurve: 'P-256' });
-
 const keyTypes = [
   {
     name: 'secp256k1',
-    generate: generateSecp256k1Jwks,
+    generate: () => generateJwks('ec', { namedCurve: 'secp256k1' }),
     otherCrv: 'P-256',
   },
   {
     name: 'P-256',
-    generate: generateP256Jwks,
+    generate: () => generateJwks('ec', { namedCurve: 'P-256' }),
     otherCrv: 'secp256k1',
   },
   {
@@ -83,13 +79,13 @@ describe('isMatchingKeyPair', () => {
     });
   });
 
-  for (const [name, generate, alg, matches] of [
-    ['P-256', generateP256Jwks, 'ES256K', true],
-    ['secp256k1', generateSecp256k1Jwks, 'ES256', true],
-    ['Ed25519', () => generateJwks('ed25519'), 'EdDSA', false],
+  for (const [name, type, options, alg, matches] of [
+    ['P-256', 'ec', { namedCurve: 'P-256' }, 'ES256K', true],
+    ['secp256k1', 'ec', { namedCurve: 'secp256k1' }, 'ES256', true],
+    ['Ed25519', 'ed25519', undefined, 'EdDSA', false],
   ]) {
     it(`should return ${matches} for ${name} with alg ${alg}`, async () => {
-      const { privateJwk, publicJwk } = generate();
+      const { privateJwk, publicJwk } = generateJwks(type, options);
       await expect(
         isMatchingKeyPair({ ...privateJwk, alg }, publicJwk),
       ).resolves.toEqual(matches);
@@ -98,7 +94,7 @@ describe('isMatchingKeyPair', () => {
 
   for (const privateJwk of [null, undefined]) {
     it(`should return false for a ${privateJwk} private key`, async () => {
-      const { publicJwk } = generateSecp256k1Jwks();
+      const { publicJwk } = generateJwks('ec', { namedCurve: 'secp256k1' });
       await expect(isMatchingKeyPair(privateJwk, publicJwk)).resolves.toEqual(
         false,
       );
