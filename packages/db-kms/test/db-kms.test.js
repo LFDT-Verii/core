@@ -15,6 +15,7 @@
  *
  */
 const { after, before, describe, it } = require('node:test');
+const { constants, verify } = require('node:crypto');
 const { expect } = require('expect');
 
 const { env } = require('@spencejs/spence-config');
@@ -209,6 +210,43 @@ describe('db kms', () => {
       await expect(kms.deleteKeyOrSecret(key.id)).resolves.toBe(true);
       await expect(kms.exportKeyOrSecret(key.id)).resolves.toBeNull();
       await expect(kms.deleteKeyOrSecret(key.id)).resolves.toBe(false);
+    });
+  });
+
+  describe('signBytes', () => {
+    const data = Buffer.from('JWS signing input');
+    const p1363 = { dsaEncoding: 'ieee-p1363' };
+    const testCases = [
+      ['ES256', keySpecs.es256, p1363],
+      ['ES256K', keySpecs.secp256k1, p1363],
+      ['RS256', keySpecs.rsa, { padding: constants.RSA_PKCS1_PADDING }],
+    ];
+
+    testCases.forEach(([alg, keySpec, verificationOptions]) => {
+      it(`should sign bytes in JWS format for ${alg}`, async () => {
+        const { id, publicJwk } = await kms.createKey(keySpec);
+
+        const signature = await kms.signBytes(data, id, alg);
+
+        const key = { key: publicJwk, format: 'jwk', ...verificationOptions };
+        expect(verify('sha256', data, key, signature)).toBe(true);
+      });
+    });
+
+    it('should reject an unsupported JWS algorithm', async () => {
+      const { id } = await kms.createKey(keySpecs.rsa);
+
+      await expect(kms.signBytes(data, id, 'PS256')).rejects.toThrow(
+        'Unsupported JWS algorithm PS256',
+      );
+    });
+
+    it('should reject a supported JWS algorithm that does not match the key', async () => {
+      const { id } = await kms.createKey(keySpecs.es256);
+
+      await expect(kms.signBytes(data, id, 'RS256')).rejects.toThrow(
+        new Error(`JWS algorithm RS256 does not match key ${id}`),
+      );
     });
   });
 
