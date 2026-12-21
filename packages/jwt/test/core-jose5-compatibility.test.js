@@ -21,6 +21,7 @@ const {
   jwtVerify: joseJwtVerify,
   generateKeyPair: joseGenerateKeyPair,
   SignJWT,
+  UnsecuredJWT,
   exportJWK,
 } = require('jose');
 const { omit } = require('lodash/fp');
@@ -41,7 +42,7 @@ const {
   base64UrlToJwk,
 } = require('../src/core');
 const { generateDocJwt } = require('../index');
-const [jose5Fixture] = require('./fixtures/es256k-jose5.json');
+const { es256kSign } = require('../src/es256k');
 
 describe('JWT Tests', () => {
   let secp256kKeyPair;
@@ -166,18 +167,30 @@ describe('JWT Tests', () => {
 
   describe('Decode JWT', () => {
     it('Should throw if badly formatted', async () => {
-      expect(() => jwtDecode(`break-${jose5Fixture.token}`)).toThrow(Error);
+      const jwt = await es256kSign(
+        new UnsecuredJWT(payload),
+        { alg: 'ES256K' },
+        secp256kKeyPair.privateKey,
+      );
+
+      expect(() => jwtDecode(`break-${jwt}`)).toThrow(Error);
     });
 
     it('Should decode JWT using secp256k1', async () => {
-      const decoded = jwtDecode(jose5Fixture.token);
+      const jwt = await es256kSign(
+        new UnsecuredJWT(payload),
+        { alg: 'ES256K' },
+        secp256kKeyPair.privateKey,
+      );
+
+      const decoded = jwtDecode(jwt);
 
       expect(decoded).toEqual({
         header: {
           alg: 'ES256K',
-          typ: 'JWT',
+          kid: secp256kKeyPair.kid,
         },
-        payload: jose5Fixture.payload,
+        payload,
       });
     });
 
@@ -215,7 +228,14 @@ describe('JWT Tests', () => {
   });
 
   describe('Safe Decode JWT', () => {
-    const jwt = jose5Fixture.token;
+    let jwt;
+    before(async () => {
+      jwt = await es256kSign(
+        new UnsecuredJWT(payload),
+        { alg: 'ES256K' },
+        secp256kKeyPair.privateKey,
+      );
+    });
 
     it('Should return null if badly formatted', async () => {
       expect(safeJwtDecode(`break-${jwt}`)).toBeNull();
@@ -225,28 +245,35 @@ describe('JWT Tests', () => {
       expect(safeJwtDecode(jwt)).toEqual({
         header: {
           alg: 'ES256K',
-          typ: 'JWT',
+          kid: secp256kKeyPair.kid,
         },
-        payload: jose5Fixture.payload,
+        payload,
       });
     });
   });
 
   describe('Verify JWT', () => {
     it('Should verify JWT using ES256K', async () => {
-      const verified = await jwtVerify(
-        jose5Fixture.token,
-        jose5Fixture.publicJwk,
+      const jwt = await es256kSign(
+        new UnsecuredJWT(payload),
+        { alg: 'ES256K', typ: 'JWT' },
+        secp256kKeyPair.privateKey,
       );
 
+      const verified = await jwtVerify(jwt, secp256kKeyPair.publicKey);
+
       expect(verified).toEqual({
-        payload: jose5Fixture.payload,
+        payload,
         header: { alg: 'ES256K', typ: 'JWT' },
       });
     });
     it('Should fail expired JWT using ES256K', async () => {
-      const jwt = await jwtSign(
-        { ...payload, exp: Date.now() / 1000 - 1000 },
+      const jwt = await es256kSign(
+        new UnsecuredJWT({
+          ...payload,
+          exp: Date.now() / 1000 - 1000,
+        }),
+        { alg: 'ES256K', typ: 'JWT' },
         secp256kKeyPair.privateKey,
       );
 
@@ -268,9 +295,11 @@ describe('JWT Tests', () => {
     });
     it("Should permit Iat''s from the near future", async () => {
       const epochNow = Math.floor(Date.now() / 1000);
-      const jwt = await jwtSign(payload, secp256kKeyPair.privateKey, {
-        iat: epochNow + 90, // add 90 seconds
-      });
+      const jwt = await es256kSign(
+        new UnsecuredJWT(payload).setIssuedAt(epochNow + 90), // add 90 seconds
+        { alg: 'ES256K', typ: 'JWT' },
+        secp256kKeyPair.privateKey,
+      );
 
       const verified = await jwtVerify(jwt, secp256kKeyPair.publicKey);
       expect(verified).toEqual({
@@ -285,13 +314,16 @@ describe('JWT Tests', () => {
 
   describe('Verify JWS', () => {
     it('Should verify JWS using ES256K', async () => {
-      const verified = await jwsVerify(
-        jose5Fixture.token,
-        jose5Fixture.publicJwk,
+      const jwt = await es256kSign(
+        new UnsecuredJWT(payload),
+        { alg: 'ES256K', typ: 'JWT' },
+        secp256kKeyPair.privateKey,
       );
 
+      const verified = await jwsVerify(jwt, secp256kKeyPair.publicKey);
+
       expect(verified).toEqual({
-        payload: jose5Fixture.payload,
+        payload,
         header: { alg: 'ES256K', typ: 'JWT' },
       });
     });
@@ -300,10 +332,14 @@ describe('JWT Tests', () => {
         ...payload,
         exp: Date.now() / 1000 - 1000,
       };
-      const jwt = await jwtSign(expiredPayload, secp256kKeyPair.privateKey);
+      const jwt = await es256kSign(
+        new UnsecuredJWT(expiredPayload),
+        { alg: 'ES256K', typ: 'JWT' },
+        secp256kKeyPair.privateKey,
+      );
 
       await expect(jwsVerify(jwt, secp256kKeyPair.publicKey)).resolves.toEqual({
-        payload: { ...expiredPayload, iat: expect.any(Number) },
+        payload: expiredPayload,
         header: { alg: 'ES256K', typ: 'JWT' },
       });
     });
@@ -321,9 +357,11 @@ describe('JWT Tests', () => {
     });
     it("Should permit Iat''s from the near future", async () => {
       const epochNow = Math.floor(Date.now() / 1000);
-      const jwt = await jwtSign(payload, secp256kKeyPair.privateKey, {
-        iat: epochNow + 90, // add 90 seconds
-      });
+      const jwt = await es256kSign(
+        new UnsecuredJWT(payload).setIssuedAt(epochNow + 90), // add 90 seconds
+        { alg: 'ES256K', typ: 'JWT' },
+        secp256kKeyPair.privateKey,
+      );
 
       const verified = await jwsVerify(jwt, secp256kKeyPair.publicKey);
       expect(verified).toEqual({
@@ -346,8 +384,9 @@ describe('JWT Tests', () => {
 
     it('Should fail to verify using the wrong key', async () => {
       const jwt = await jwtSign(payload, secp256kKeyPair.privateKey);
+      const key2 = generateKeyPair({ format: 'jwk' });
       const publicJwk = {
-        ...generateKeyPair({ format: 'jwk' }).publicKey,
+        ...key2.publicKey,
         alg: 'secp256k1',
       };
       await expect(async () => jwtVerify(jwt, publicJwk)).rejects.toThrow(
