@@ -23,17 +23,23 @@ const {
   sign,
   verify,
 } = require('node:crypto');
+const { promisify } = require('node:util');
 const { UnsecuredJWT, base64url, errors } = require('jose');
 
 const ES256K = 'ES256K';
 
-const es256kJwsVerify = (jws, header, jwk, options) => {
-  const encodedPayload = verifyCompactJws(jws, header, jwk, options);
+// The async forms run in the threadpool, as jose's do, instead of blocking
+// the event loop.
+const signAsync = promisify(sign);
+const verifyAsync = promisify(verify);
+
+const es256kJwsVerify = async (jws, header, jwk, options) => {
+  const encodedPayload = await verifyCompactJws(jws, header, jwk, options);
   return JSON.parse(new TextDecoder().decode(base64url.decode(encodedPayload)));
 };
 
-const es256kJwtVerify = (jwt, header, jwk, options) => {
-  const encodedPayload = verifyCompactJws(jwt, header, jwk, options);
+const es256kJwtVerify = async (jwt, header, jwk, options) => {
+  const encodedPayload = await verifyCompactJws(jwt, header, jwk, options);
   const unsecuredHeader = base64url.encode(
     JSON.stringify({ alg: 'none', typ: header.typ }),
   );
@@ -42,17 +48,17 @@ const es256kJwtVerify = (jwt, header, jwk, options) => {
 };
 
 // Takes an UnsecuredJWT so that jose's builders set the claims.
-const es256kSign = (unsecuredJwt, header, jwk) => {
+const es256kSign = async (unsecuredJwt, header, jwk) => {
   const [, encodedPayload] = unsecuredJwt.encode().split('.');
   const signingInput = `${base64url.encode(JSON.stringify(header))}.${encodedPayload}`;
-  const signature = sign('sha256', Buffer.from(signingInput), {
+  const signature = await signAsync('sha256', Buffer.from(signingInput), {
     key: secp256k1Key(createPrivateKey({ key: jwk, format: 'jwk' })),
     dsaEncoding: 'ieee-p1363',
   });
   return `${signingInput}.${base64url.encode(signature)}`;
 };
 
-const verifyCompactJws = (jws, header, jwk, { algorithms }) => {
+const verifyCompactJws = async (jws, header, jwk, { algorithms }) => {
   if (algorithms != null && !algorithms.includes(ES256K)) {
     throw new errors.JOSEAlgNotAllowed(
       '"alg" (Algorithm) Header Parameter value not allowed',
@@ -67,7 +73,7 @@ const verifyCompactJws = (jws, header, jwk, { algorithms }) => {
     splitCompactJws(jws);
   const signingInput = `${encodedHeader}.${encodedPayload}`;
   const key = secp256k1Key(createPublicKey({ key: jwk, format: 'jwk' }));
-  if (!isValidSignature(signingInput, key, encodedSignature)) {
+  if (!(await isValidSignature(signingInput, key, encodedSignature))) {
     throw new errors.JWSSignatureVerificationFailed();
   }
   return encodedPayload;
@@ -90,9 +96,9 @@ const splitCompactJws = (jws) => {
   return parts;
 };
 
-const isValidSignature = (signingInput, key, encodedSignature) => {
+const isValidSignature = async (signingInput, key, encodedSignature) => {
   try {
-    return verify(
+    return await verifyAsync(
       'sha256',
       Buffer.from(signingInput),
       { key, dsaEncoding: 'ieee-p1363' },

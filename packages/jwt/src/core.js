@@ -100,7 +100,7 @@ const jwtSign = async (
       setIssuedAt(iat),
     );
     if (alg === ES256K) {
-      return es256kSign(
+      return await es256kSign(
         setClaims(new UnsecuredJWT(payload)),
         header,
         keyOrSecret,
@@ -141,7 +141,12 @@ const jwtVerify = async (jwt, keyOrSecret, options = {}) => {
   const header = decodeProtectedHeader(jwt);
   const verifyOptions = { clockTolerance: '120s', ...options };
   if (header.alg === ES256K) {
-    const payload = es256kJwtVerify(jwt, header, keyOrSecret, verifyOptions);
+    const payload = await es256kJwtVerify(
+      jwt,
+      header,
+      keyOrSecret,
+      verifyOptions,
+    );
     return { header, payload };
   }
   const { payload } = await joseJwtVerify(
@@ -156,7 +161,12 @@ const jwsVerify = async (jws, keyOrSecret, options = {}) => {
   const header = decodeProtectedHeader(jws);
   const verifyOptions = { clockTolerance: '120s', ...options };
   if (header.alg === ES256K) {
-    const payload = es256kJwsVerify(jws, header, keyOrSecret, verifyOptions);
+    const payload = await es256kJwsVerify(
+      jws,
+      header,
+      keyOrSecret,
+      verifyOptions,
+    );
     return { header, payload };
   }
   const { payload } = await joseJwsVerify(
