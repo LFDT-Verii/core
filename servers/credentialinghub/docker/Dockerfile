@@ -21,12 +21,8 @@ RUN pnpm --filter @verii/server-credentialing-hub... install --offline --prod --
 RUN pnpm --filter @verii/server-credentialing-hub --prod deploy --legacy /app/deploy
 
 FROM node:24.24.0-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202
-# The Hub runs on node alone. npm's bundled packages carry most of the image's CVEs, and the node image
-# predates some Debian security updates. --error-on=any fails the build when an index can't be fetched.
-RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
-  && apt-get update --error-on=any \
-  && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
-  && rm -rf /var/lib/apt/lists/*
+# The Hub runs on node alone, and npm's bundled packages carry most of the image's CVEs.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 ARG IMAGE_VERSION="0.0.0-local"
 ARG IMAGE_REVISION="unknown"
 LABEL org.opencontainers.image.title="Verii Credentialing Hub" \
