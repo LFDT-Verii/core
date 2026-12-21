@@ -1,6 +1,6 @@
 {
   "name": "@verii/server-provider",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "Server common package for Velocity Projects ",
   "repository": "https://github.com/LFDT-Verii/core",
   "main": "index.js",

@@ -1,6 +1,6 @@
 {
   "name": "@verii/config",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "Generic configuration file for Velocity Projects",
   "repository": "https://github.com/LFDT-Verii/core",
   "main": "index.js",
