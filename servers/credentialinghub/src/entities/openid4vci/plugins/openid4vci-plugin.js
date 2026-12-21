@@ -271,17 +271,6 @@ const buildIssuer = async (context) => {
     pushed_authorization_request_endpoint: `${openIdOauthRoot}/par`,
   });
 
-  const getJwks = async () => ({
-    keys: [
-      {
-        ...exchangesKey.publicJwk,
-        kid: await toAccessTokenKid(exchangesKey),
-        alg: keyAlgorithmToJoseAlg(exchangesKey.algorithm),
-        use: 'sig',
-      },
-    ],
-  });
-
   const createCredentialOffer = async (offerCredentialTypes, preauthCode) => {
     const credentialConfigurationIds = map(
       toCredentialConfigurationId,
@@ -369,7 +358,7 @@ const buildIssuer = async (context) => {
         signer: {
           method: 'custom',
           alg: keyAlgorithmToJoseAlg(exchangesKey.algorithm),
-          kid: await toAccessTokenKid(exchangesKey),
+          kid: await jwkThumbprint(exchangesKey.publicJwk),
         },
         expiresInSeconds,
         audience: authorizationServerMetadata.issuer,
@@ -430,7 +419,6 @@ const buildIssuer = async (context) => {
     getAuthorizationServerMetadata,
     getCredentialIssuerMetadata,
     getCredentialRequest,
-    getJwks,
     getDeferredCredentialRequest,
     createDeferredCredentialResponse,
   };
@@ -484,10 +472,6 @@ const fetchCredentialTypesAndProfile = async (context) => {
     ]);
   return { credentialMetadataList, profile };
 };
-
-// The kid of the exchanges key in the jwks_uri
-const toAccessTokenKid = (exchangesKey) =>
-  jwkThumbprint(exchangesKey.publicJwk);
 
 const getIssuerUri = (context) =>
   `${context.config.hostUrl}/r/${context.tenant._id}`;

@@ -18,6 +18,7 @@
 const cors = require('@fastify/cors');
 const { KeyPurposes } = require('@verii/crypto');
 const { toDidUrl } = require('@verii/did-doc');
+const { jwkThumbprint, keyAlgorithmToJoseAlg } = require('@verii/jwt');
 const {
   getCredentialIssuerMetadata,
   getAuthorizationServerMetadata,
@@ -86,8 +87,17 @@ const openid4vcMetadataController = async (fastify) => {
         }),
       },
       async (req) => {
-        const openid4vcIssuer = await req.getOpenId4VciIssuer();
-        return openid4vcIssuer.getJwks();
+        const exchangesKey = req.tenant.keysByPurpose[KeyPurposes.EXCHANGES];
+        return {
+          keys: [
+            {
+              ...exchangesKey.publicJwk,
+              kid: await jwkThumbprint(exchangesKey.publicJwk),
+              alg: keyAlgorithmToJoseAlg(exchangesKey.algorithm),
+              use: 'sig',
+            },
+          ],
+        };
       },
     );
 };
