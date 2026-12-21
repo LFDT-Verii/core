@@ -18,9 +18,9 @@ const { expect } = require('expect');
 
 const crypto = require('crypto');
 const { HEX_FORMAT, URLSAFE_BASE64_FORMAT } = require('@verii/test-regexes');
+const { generateRandomNumber } = require('..');
 const {
   generateKeyPair,
-  generateRandomNumber,
   generatePositive256BitHexString,
   generateRandomBytes,
   encrypt,
@@ -223,14 +223,54 @@ describe('Crypto tests', () => {
       });
     });
   });
-  it('Should return a random number with with 1 digit', async () => {
-    const number = await generateRandomNumber(1);
-    expect(number.toString()).toHaveLength(1);
-  });
+  describe('generateRandomNumber', () => {
+    const sample = (length) =>
+      Promise.all(
+        Array.from({ length: 2000 }, () => generateRandomNumber(length)),
+      );
 
-  it('Should return a random number with with 6 digit', async () => {
-    const number = await generateRandomNumber(6);
-    expect(number.toString()).toHaveLength(6);
+    const hasDigits = (number, length) =>
+      Number.isInteger(number) &&
+      number > 0 &&
+      String(number).length === length;
+
+    it('should generate every 1-digit integer from 1 to 9', async () => {
+      const results = await sample(1);
+      expect(new Set(results)).toEqual(new Set([1, 2, 3, 4, 5, 6, 7, 8, 9]));
+    });
+
+    [6, 10, 14].forEach((length) => {
+      it(`should generate ${length}-digit integers`, async () => {
+        const results = await sample(length);
+
+        expect(results.filter((number) => !hasDigits(number, length))).toEqual(
+          [],
+        );
+        if (length === 10) {
+          expect(Math.max(...results)).toBeGreaterThan(5000000000);
+        }
+      });
+    });
+
+    it('should return a native Promise', async () => {
+      const result = generateRandomNumber(1);
+      expect(result).toBeInstanceOf(Promise);
+      await result;
+    });
+
+    [
+      -1,
+      0,
+      1.5,
+      Math.log10(60), // Both randomInt bounds are safe integers.
+      15,
+      16, // The upper bound exceeds Number.MAX_SAFE_INTEGER.
+      20, // Both bounds exceed Number.MAX_SAFE_INTEGER.
+    ].forEach((length) => {
+      it(`should reject with a RangeError for ${length} digits`, async () => {
+        await expect(generateRandomNumber(length)).rejects.toThrow(RangeError);
+      });
+    });
   });
 
   describe('string format validation', () => {

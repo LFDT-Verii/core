@@ -799,9 +799,6 @@ importers:
       lodash:
         specifier: ^4.18.1
         version: 4.18.1
-      random-number-csprng:
-        specifier: ^1.0.2
-        version: 1.0.2
     devDependencies:
       '@verii/test-regexes':
         specifier: workspace:*
@@ -7447,9 +7444,6 @@ packages:
   blakejs@1.2.1:
     resolution: {integrity: sha512-QXUSXI3QVc/gJME0dBpXrag1kbzOqCjCX8/b54ntNyW6sjtoqxqRk3LTmXzaJoh71zMsDCjM+47jS7XiwN/+fQ==}
 
-  bluebird@3.7.2:
-    resolution: {integrity: sha512-XpNj6GDQzdfW+r2Wnn7xiSAd7TM3jzkxGXBGTtWKuSXv1xUV+azxAm8jdWZN06QTQk+2N2XB9jRDkvbmQmcRtg==}
-
   bn.js@4.12.5:
     resolution: {integrity: sha512-3aRg6/JxfffFD+OlOjOFR3Vo79l39ooBTFucxx+MT3dhCtzn3EmiUPQo+6/OZuI2jbXi3YKgmiTFBgChQMwIRQ==}
 
@@ -7810,9 +7804,6 @@ packages:
   country-codes-list@3.2.0:
     resolution: {integrity: sha512-gR0IFGPRtqOSifQfFYlUodjJLCuRg36wBCYRpR81rZ2Z2swwVZF9v1If2z18bWuhXmOZhmIw9+L/Ikw1ojpkNw==}
     engines: {node: '>=18'}
-
-  create-error@0.3.1:
-    resolution: {integrity: sha512-n/Q4aSCtYuuDneEW5Q+nd0IIZwbwmX/oF6wKcDUhXGJNwhmp2WHEoWKz7X+/H7rBtjimInW7f0ceouxU0SmuzQ==}
 
   create-eslint-index@1.0.0:
     resolution: {integrity: sha512-nXvJjnfDytOOaPOonX0h0a1ggMoqrhdekGeZkD6hkcWYvlCWhU719tKFVh8eU04CnMwu3uwe1JjwuUF2C3k2qg==}
@@ -10174,9 +10165,6 @@ packages:
       react-is: ^18.0.0 || ^19.0.0
       react-router: ^6.28.1 || ^7.1.1
       react-router-dom: ^6.28.1 || ^7.1.1
-
-  random-number-csprng@1.0.2:
-    resolution: {integrity: sha512-Gb7ZsEXfz6d9xAMCUg2tD0ouRZMOZRRvLsRoUyPlVS4/pNwO31IA88yAx6AEYXon/LzogWJdsCRwFQaFlQTaHw==}
 
   randombytes@2.1.0:
     resolution: {integrity: sha512-vYl3iOX+4CKUWuxGi9Ukhie6fsqXqS9FE2Zaic4tNFD2N2QQaXOMFbuKK4QmDHC0JO6B1Zp41J0LpT0oR68amQ==}
@@ -15143,8 +15131,6 @@ snapshots:
 
   blakejs@1.2.1: {}
 
-  bluebird@3.7.2: {}
-
   bn.js@4.12.5: {}
 
   bn.js@5.2.5: {}
@@ -15507,8 +15493,6 @@ snapshots:
       typescript: 5.9.3
 
   country-codes-list@3.2.0: {}
-
-  create-error@0.3.1: {}
 
   create-eslint-index@1.0.0:
     dependencies:
@@ -18417,11 +18401,6 @@ snapshots:
       react-router: 7.18.4(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       react-router-dom: 7.18.4(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       react-transition-group: 4.4.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-
-  random-number-csprng@1.0.2:
-    dependencies:
-      bluebird: 3.7.2
-      create-error: 0.3.1
 
   randombytes@2.1.0:
     dependencies:
