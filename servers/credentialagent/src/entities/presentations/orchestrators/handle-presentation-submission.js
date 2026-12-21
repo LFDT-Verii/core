@@ -32,7 +32,7 @@ const handlePresentationSubmission = async (presentation, context) => {
 
   const token = await generateAccessToken(
     exchange._id.toString(),
-    user?._id,
+    user?._id?.toString(),
     disclosure,
     exchange,
     context,

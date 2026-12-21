@@ -83,7 +83,7 @@ const buildBasePresentationRequest = (
   overrides,
 ) => {
   const presentationRequest = {
-    exchange_id: exchange._id,
+    exchange_id: exchange._id.toString(),
     metadata: buildMetadata(tenant, service),
     presentation_definition: buildPresentationDefinition(
       service,
