@@ -1,0 +1,55 @@
+{
+  "claims": {
+    "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NksiLCJraWQiOiJpc3N1ZXIta2V5In0.eyJmaWVsZCI6InZhbHVlIiwibmJmIjoxNzAwMDAwMDAwLCJqdGkiOiJqd3QtMSIsImlzcyI6Imlzc3VlciIsImF1ZCI6WyJob2xkZXIiLCJ2ZXJpZmllciJdLCJleHAiOjE3MDAwMDAzMDAsInN1YiI6InN1YmplY3QiLCJpYXQiOjE3MDAwMDAwMDB9.-JeaZ0mA74Q86eYb0bhq8JepwbUU74V6X_eJ5c3qB_ZtG7K1xrJHGtRfRC-K8gVV_cWKXTB2ISwmwv3ycoFPZg",
+    "publicJwk": {
+      "kty": "EC",
+      "x": "ug8zT4v415lpzrKwHUxPHctQKB2nhQUenYmmvCQO-k4",
+      "y": "DhMzFinYViwaLbuOZPrjRNcryLcNC5PKgIv3ZmG1-8M",
+      "crv": "secp256k1"
+    }
+  },
+  "rejections": {
+    "exp at the default tolerance boundary": {
+      "name": "JWTExpired",
+      "code": "ERR_JWT_EXPIRED",
+      "message": "\"exp\" claim timestamp check failed"
+    },
+    "nbf beyond the default tolerance": {
+      "name": "JWTClaimValidationFailed",
+      "code": "ERR_JWT_CLAIM_VALIDATION_FAILED",
+      "message": "\"nbf\" claim timestamp check failed"
+    },
+    "iss": {
+      "name": "JWTClaimValidationFailed",
+      "code": "ERR_JWT_CLAIM_VALIDATION_FAILED",
+      "message": "unexpected \"iss\" claim value"
+    },
+    "aud": {
+      "name": "JWTClaimValidationFailed",
+      "code": "ERR_JWT_CLAIM_VALIDATION_FAILED",
+      "message": "unexpected \"aud\" claim value"
+    },
+    "exp at the overridden tolerance boundary": {
+      "name": "JWTExpired",
+      "code": "ERR_JWT_EXPIRED",
+      "message": "\"exp\" claim timestamp check failed"
+    },
+    "algorithms excluding ES256K": {
+      "name": "JOSEAlgNotAllowed",
+      "code": "ERR_JOSE_ALG_NOT_ALLOWED",
+      "message": "\"alg\" (Algorithm) Header Parameter value not allowed"
+    },
+    "algorithms set to null": {
+      "name": "TypeError",
+      "message": "\"algorithms\" option must be an array of strings"
+    },
+    "algorithms set to a string": {
+      "name": "TypeError",
+      "message": "\"algorithms\" option must be an array of strings"
+    },
+    "algorithms set to a mixed array": {
+      "name": "TypeError",
+      "message": "\"algorithms\" option must be an array of strings"
+    }
+  }
+}
