@@ -99,7 +99,7 @@ const jwtSign = async (
       setOptionalSubject(subject),
       setIssuedAt(iat),
     );
-    if (alg === ES256K) {
+    if (isEs256kKey(alg, keyOrSecret)) {
       return await es256kSign(
         setClaims(new UnsecuredJWT(payload)),
         header,
@@ -134,7 +134,7 @@ const jwtVerify = async (jwt, keyOrSecret, options = {}) => {
   const header = decodeProtectedHeader(jwt);
   const verificationKey = toVerificationKey(keyOrSecret);
   const verifyOptions = { clockTolerance: '120s', ...options };
-  if (header.alg === ES256K) {
+  if (isEs256kKey(header.alg, verificationKey)) {
     const payload = await es256kJwtVerify(
       jwt,
       header,
@@ -155,7 +155,7 @@ const jwsVerify = async (jws, keyOrSecret, options = {}) => {
   const header = decodeProtectedHeader(jws);
   const verificationKey = toVerificationKey(keyOrSecret);
   const verifyOptions = { clockTolerance: '120s', ...options };
-  if (header.alg === ES256K) {
+  if (isEs256kKey(header.alg, verificationKey)) {
     const payload = await es256kJwsVerify(
       jws,
       header,
@@ -220,6 +220,10 @@ const resolveSigningAlg = (keyOrSecret, optionsAlg) =>
       ? (optionsAlg ?? DEFAULT_SYMMETRIC_ALG)
       : (keyOrSecret.alg ?? optionsAlg ?? DEFAULT_ASYMMETRIC_ALG),
   );
+
+// A string secret stays on jose, whose errors don't quote it as node:crypto's do.
+const isEs256kKey = (alg, keyOrSecret) =>
+  alg === ES256K && !isString(keyOrSecret);
 
 const toKeyOrSecret = (keyOrSecret, alg) =>
   isString(keyOrSecret)
