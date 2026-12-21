@@ -103,6 +103,17 @@ describe('did-jwt', () => {
       expectedDidDoc(es256kDidUri, es256KPublicJwk),
     );
   });
+
+  it('should reject an EC JWK without a y coordinate', async () => {
+    const { crv, kty, x } = es256PublicJwk;
+    const jwk = { crv, kty, x };
+    const invalidJwk = { code: 'ERR_JWK_INVALID' };
+
+    await expect(getDidJwkDocument(jwk)).rejects.toMatchObject(invalidJwk);
+    await expect(
+      resolveDidJwkDocument(getDidUriFromJwk(jwk)),
+    ).rejects.toMatchObject(invalidJwk);
+  });
 });
 
 const expectedDidDoc = (uri, jwk) => ({
