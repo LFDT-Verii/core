@@ -378,7 +378,7 @@ describe('OAuth test suite', () => {
             aud: `https://localhost.test/r/${tenant._id}`,
             exp: expect.any(Number),
             iat: expect.any(Number),
-            iss: `https://localhost.test/r/${tenant._id}/oauth/authorize`,
+            iss: `https://localhost.test/r/${tenant._id}`,
             jti: expect.any(String),
             sub: `https://localhost.test/r/${tenant._id}`,
             depot_id: `${depot._id}`,

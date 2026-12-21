@@ -353,7 +353,7 @@ const buildIssuer = async (context) => {
     const authorizationServerMetadata = getAuthorizationServerMetadata();
     const accessTokenResponse =
       await authorizationServer.createAccessTokenResponse({
-        authorizationServer: authorizationServerMetadata.authorization_endpoint,
+        authorizationServer: authorizationServerMetadata.issuer,
         signer: {
           method: 'custom',
           alg: algFromJwk(exchangesKey.publicJwk),
