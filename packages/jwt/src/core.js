@@ -139,19 +139,20 @@ const safeJwtDecode = (jwt) => {
 
 const jwtVerify = async (jwt, keyOrSecret, options = {}) => {
   const header = decodeProtectedHeader(jwt);
+  const verificationKey = toVerificationKey(keyOrSecret);
   const verifyOptions = { clockTolerance: '120s', ...options };
   if (header.alg === ES256K) {
     const payload = await es256kJwtVerify(
       jwt,
       header,
-      keyOrSecret,
+      verificationKey,
       verifyOptions,
     );
     return { header, payload };
   }
   const { payload } = await joseJwtVerify(
     jwt,
-    await toVerificationKey(keyOrSecret, header.alg),
+    await toKeyOrSecret(verificationKey, header.alg),
     verifyOptions,
   );
   return { header, payload };
@@ -159,19 +160,20 @@ const jwtVerify = async (jwt, keyOrSecret, options = {}) => {
 
 const jwsVerify = async (jws, keyOrSecret, options = {}) => {
   const header = decodeProtectedHeader(jws);
+  const verificationKey = toVerificationKey(keyOrSecret);
   const verifyOptions = { clockTolerance: '120s', ...options };
   if (header.alg === ES256K) {
     const payload = await es256kJwsVerify(
       jws,
       header,
-      keyOrSecret,
+      verificationKey,
       verifyOptions,
     );
     return { header, payload };
   }
   const { payload } = await joseJwsVerify(
     jws,
-    await toVerificationKey(keyOrSecret, header.alg),
+    await toKeyOrSecret(verificationKey, header.alg),
     verifyOptions,
   );
   return { header, payload: JSON.parse(new TextDecoder().decode(payload)) };
@@ -231,12 +233,10 @@ const toKeyOrSecret = (keyOrSecret, alg) =>
     ? new TextEncoder().encode(keyOrSecret)
     : importJWK(keyOrSecret, alg);
 
-// jose 6 refuses private keys for verification.
-const toVerificationKey = (keyOrSecret, alg) =>
-  toKeyOrSecret(
-    isString(keyOrSecret) ? keyOrSecret : publicJwkFromPrivateJwk(keyOrSecret),
-    alg,
-  );
+// jose 6 refuses private keys for verification, and node:crypto rejects a
+// private JWK whose private members don't match its public ones.
+const toVerificationKey = (keyOrSecret) =>
+  isString(keyOrSecret) ? keyOrSecret : publicJwkFromPrivateJwk(keyOrSecret);
 
 module.exports = {
   deriveJwk,
