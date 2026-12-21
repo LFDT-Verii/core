@@ -302,6 +302,21 @@ describe('openid4vc credential test suite', () => {
         });
         await expectCredentialNotIssued();
       });
+      it('should 400 with invalid_proof if the proof is older than 330 seconds', async () => {
+        const cNonce = await requestNonce(tenant._id);
+        const proof = await buildProof(holderDid, holderKeyPair, cNonce, {
+          iat: getUnixTime(new Date()) - 331,
+        });
+
+        const response = await requestCredential(proof);
+
+        expect(response.statusCode).toEqual(400);
+        expect(response.json).toEqual({
+          error: 'invalid_proof',
+          error_description: expect.stringMatching(/\biat: .+ \(expired\)/),
+        });
+        await expectCredentialNotIssued();
+      });
       it('should 400 with invalid_nonce if the nonce has expired', async () => {
         const nowUnix = getUnixTime(new Date());
         const expiredNonce = await jwtSign({}, 'test-openid4vci-nonce-secret', {
@@ -780,10 +795,16 @@ describe('openid4vc credential test suite', () => {
     didJwk,
     keyPair,
     challenge,
-    { useKid = true, typ = 'openid4vci-proof+jwt', ...payloadOverrides } = {},
+    {
+      useKid = true,
+      typ = 'openid4vci-proof+jwt',
+      iat,
+      ...payloadOverrides
+    } = {},
   ) => {
     const options = {
       alg: keyPair.publicKey.crv === 'P-256' ? 'ES256' : 'ES256K',
+      iat,
       typ,
     };
     if (useKid) {

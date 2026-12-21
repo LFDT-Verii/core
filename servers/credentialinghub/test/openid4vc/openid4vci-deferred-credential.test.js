@@ -43,7 +43,7 @@ const {
 
 mock.module('@verii/http-client', { namedExports: mockHttpClientModule });
 
-const { jwtDecode, jwtSign } = require('@verii/jwt');
+const { jwtDecode, jwtSign, jwtVerify } = require('@verii/jwt');
 const { getUnixTime } = require('date-fns');
 const { DID_FORMAT, NANO_ID_FORMAT } = require('@verii/test-regexes');
 const { mongoify } = require('@verii/tests-helpers');
@@ -158,10 +158,28 @@ describe('openid4vc deferred credential test suite', () => {
       );
     });
 
-    it('should 200 with the credential at once when one of the type can be claimed', async () => {
+    it('should issue a claimable credential with an access token verifiable against the tenant JWKS', async () => {
       const credential = await persistCredential({ tenant, depot });
+      const token = await requestAccessToken();
+      const jwksResponse = await fastify.injectJson({
+        method: 'GET',
+        url: `/r/${tenant._id}/oauth/jwks.json`,
+      });
+      expect(jwksResponse.statusCode).toEqual(200);
+      const { kid } = jwtDecode(token).header;
+      expect(kid).toEqual(expect.any(String));
+      const publicJwk = jwksResponse.json.keys.find((key) => key.kid === kid);
+      expect(publicJwk).toEqual({
+        ...issuerKeyPair.publicKey,
+        kid,
+        alg: 'ES256K',
+        use: 'sig',
+      });
+      await expect(jwtVerify(token, publicJwk)).resolves.toMatchObject({
+        payload: { depot_id: `${depot._id}` },
+      });
 
-      const response = await requestDeferredIdentifier();
+      const response = await requestDeferredIdentifier({ token });
 
       expect(response.statusCode).toEqual(200);
       expectCredentialResponse(response);
