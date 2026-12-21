@@ -16,6 +16,12 @@ const jwkFromStringified = (key, priv = true) => {
   return priv ? jwk : omit(['d'], jwk);
 };
 
+// The private members of EC and RSA JWKs (RFC 7518 sections 6.2.2 and 6.3.2).
+const PRIVATE_JWK_MEMBERS = ['d', 'p', 'q', 'dp', 'dq', 'qi', 'oth'];
+
+const publicJwkFromPrivateJwk = (privateJwk) =>
+  omit(PRIVATE_JWK_MEMBERS, privateJwk);
+
 const stringifyJwk = (jwk, priv = true) => {
   return JSON.stringify(priv ? jwk : omit(['d'], jwk));
 };
@@ -37,6 +43,7 @@ module.exports = {
   hexToJwkKeyTransformer,
   jwkFromSecp256k1Key,
   jwkFromStringified,
+  publicJwkFromPrivateJwk,
   publicKeyFromPrivateKey,
   stringifyJwk,
   transformKey,

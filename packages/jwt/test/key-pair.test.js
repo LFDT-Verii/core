@@ -1,10 +1,7 @@
 const { describe, it } = require('node:test');
 const { expect } = require('expect');
 const { generateKeyPairSync } = require('node:crypto');
-const {
-  isMatchingKeyPair,
-  publicJwkFromPrivateJwk,
-} = require('../src/key-pair');
+const { isMatchingKeyPair, publicJwkFromPrivateJwk } = require('../index');
 
 const generateJwks = (type, options) => {
   const { privateKey, publicKey } = generateKeyPairSync(type, options);
@@ -82,10 +79,27 @@ describe('isMatchingKeyPair', () => {
     });
   });
 
-  it('should be false for a key type without a supported algorithm', async () => {
-    const { privateJwk, publicJwk } = generateJwks('ed25519');
-    expect(await isMatchingKeyPair(privateJwk, publicJwk)).toEqual(false);
-  });
+  for (const [name, type, options, alg, matches] of [
+    ['P-256', 'ec', { namedCurve: 'P-256' }, 'ES256K', true],
+    ['secp256k1', 'ec', { namedCurve: 'secp256k1' }, 'ES256', true],
+    ['Ed25519', 'ed25519', undefined, 'EdDSA', false],
+  ]) {
+    it(`should return ${matches} for ${name} with alg ${alg}`, async () => {
+      const { privateJwk, publicJwk } = generateJwks(type, options);
+      await expect(
+        isMatchingKeyPair({ ...privateJwk, alg }, publicJwk),
+      ).resolves.toEqual(matches);
+    });
+  }
+
+  for (const privateJwk of [null, undefined]) {
+    it(`should return false for a ${privateJwk} private key`, async () => {
+      const { publicJwk } = generateJwks('ec', { namedCurve: 'secp256k1' });
+      await expect(isMatchingKeyPair(privateJwk, publicJwk)).resolves.toEqual(
+        false,
+      );
+    });
+  }
 });
 
 describe('publicJwkFromPrivateJwk', () => {

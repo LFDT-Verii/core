@@ -1,0 +1,50 @@
+[
+  {
+    "name": "high-S",
+    "highS": true,
+    "token": "eyJhbGciOiJFUzI1NksiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJqb3NlNS1ob2xkZXIiLCJpYXQiOjE3MDAwMDAwMDB9.l7qLD0gtGqsOgKgWHE2qcvgW5PiNSi-j63w59UorWEmBf8EOeDKsXeO_33asgt5_ELYFLvsUkjFf_q_XSpfOmA",
+    "publicJwk": {
+      "kty": "EC",
+      "x": "04lywBRGEE3fnv3H06ZbwEAaVZ6zsdyd-ltZnDt97p8",
+      "y": "7x2oDVjsBAI-xsXLLkecV0qLydkwzMFbJZqYE7cr7jM",
+      "crv": "secp256k1"
+    },
+    "payload": {
+      "sub": "jose5-holder",
+      "iat": 1700000000
+    }
+  },
+  {
+    "name": "low-S",
+    "highS": false,
+    "token": "eyJhbGciOiJFUzI1NksiLCJ0eXAiOiJKV1QifQ.eyJhdWQiOlsiam9zZTUtdmVyaWZpZXIiXSwiaWF0IjoxNzAwMDAwMDAxfQ.yeRqYZYH1FGUcbSGZStrkeOjNeRccF2KAJKzqgWmV3dVz-yid0PfTrPwdZ4DE_H6FdJNMDS7j8Hwx7Dv58AhmA",
+    "publicJwk": {
+      "kty": "EC",
+      "x": "1qcCQMgPyCT27rE9XD13kqmjTHT-iyELMQ9J6QUb-pI",
+      "y": "V5twU81P7X-MVowzYHMecT2YXwM0_WNv15PoTXW69D0",
+      "crv": "secp256k1"
+    },
+    "payload": {
+      "aud": [
+        "jose5-verifier"
+      ],
+      "iat": 1700000001
+    }
+  },
+  {
+    "name": "unicode",
+    "highS": false,
+    "token": "eyJhbGciOiJFUzI1NksiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJqb3NlNS1pc3N1ZXIiLCJuYW1lIjoiSm9zw6kiLCJpYXQiOjE3MDAwMDAwMDJ9.ELOXxU-jrlLhrTI5vYBDru_0hGkB70iHUDb48l8aFBpmJee-QI_JgI0sAP0Y_zCEzGGF2_G2p4QLb8uuZsmu9Q",
+    "publicJwk": {
+      "kty": "EC",
+      "x": "kE-yHaYIewsHeoXPE1IiaOl_pWZ1NG-dXd-ZU7jGjpQ",
+      "y": "C1klEfE5uuiKOhGyTz6li45cRJZvh1WjqXHX9naRudY",
+      "crv": "secp256k1"
+    },
+    "payload": {
+      "iss": "jose5-issuer",
+      "name": "José",
+      "iat": 1700000002
+    }
+  }
+]
