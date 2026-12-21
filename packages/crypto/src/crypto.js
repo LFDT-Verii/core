@@ -109,7 +109,7 @@ const verifyPayload = (payload, signature, publicKey, options) => {
       format: 'jwk',
     });
     const signedValue = prepareSignedValue(payload, options);
-    const signatureHex = toHex(signature);
+    const signatureHex = normalizeHex(signature);
 
     return (
       isHexBytes(signatureHex) &&
@@ -130,9 +130,9 @@ const verifyPayload = (payload, signature, publicKey, options) => {
   }
 };
 
-// Like elliptic, ignores whitespace, and rejects keys that the shared helpers would truncate.
+// Rejects keys that the shared helpers would truncate.
 const privateKeyHex = (privateKey) => {
-  const hex = toHex(privateKey).replace(/\s+/g, '').replace(/^0x/i, '');
+  const hex = normalizeHex(privateKey).replace(/^0x/i, '');
   if (!PRIVATE_KEY_HEX_FORMAT.test(hex)) {
     throw new Error('Expected secp256k1 private key (up to 64 hex chars)');
   }
@@ -141,12 +141,17 @@ const privateKeyHex = (privateKey) => {
 
 const PRIVATE_KEY_HEX_FORMAT = /^0*[0-9a-fA-F]{1,64}$/;
 
-const toHex = (value) =>
-  Buffer.isBuffer(value) ? value.toString('hex') : value;
+// Like elliptic, accepts byte arrays and ignores whitespace in hex strings.
+const normalizeHex = (value) => {
+  if (value instanceof Uint8Array) {
+    return Buffer.from(value).toString('hex');
+  }
+  return isString(value) ? value.replace(/\s+/g, '') : value;
+};
 
 // elliptic accepted hybrid SEC1 keys; converting them also checks the prefix matches Y's parity.
 const publicKeyHex = (publicKey) => {
-  const hex = toHex(publicKey);
+  const hex = normalizeHex(publicKey);
   return HYBRID_PUBLIC_KEY_FORMAT.test(hex)
     ? crypto.ECDH.convertKey(hex, 'secp256k1', 'hex', 'hex', 'uncompressed')
     : hex;
