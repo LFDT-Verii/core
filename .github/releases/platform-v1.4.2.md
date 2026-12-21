@@ -18,7 +18,7 @@ New minimum versions:
 
 Update your lockfile to the patched versions below, and apply the `ethers>ws` override where you use `ethers`:
 
-- `ws` 8.23.4 under `ethers` (GHSA-37g9-w4hg-h9qr, GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-8862-65x6-997w, GHSA-25qv-j4h4-x525), used by `@verii/base-contract-io`, `@verii/blockchain-functions`, `@verii/metadata-registration` and `@verii/contracts-deployment`. `ethers` pins `ws` exactly, even in 6.18.0. With pnpm, the override is `"ethers>ws": "8.23.4"`.
+- `ws` 8.23.4 under `ethers` (GHSA-37g9-w4hg-h9qr, GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-8862-65x6-997w, GHSA-25qv-j4h4-x525), used by `@verii/base-contract-io`, `@verii/blockchain-functions`, `@verii/metadata-registration` and `@verii/contracts-deployment`, and by apps on the wallet SDK through `@verii/vc-checks`. `ethers` pins `ws` exactly, even in 6.18.0. With pnpm, the override is `"ethers>ws": "8.23.4"`.
 - `@fastify/static` 10.1.12 (CVE-2026-130811), `glob` 14.0.9 and `minimatch` 11.0.19 (CVE-2026-118773, CVE-2026-137196, CVE-2026-144291, CVE-2026-118764, CVE-2026-140006) under `@fastify/swagger-ui` and `@sentry/node`. Their ranges still accept affected releases.
 - `@fastify/busboy` 3.2.7 under `@fastify/multipart` (CVE-2026-135275, CVE-2026-124724, CVE-2026-128835, and two more).
 - `@fastify/proxy-addr` 5.1.3 under `fastify` (CVE-2026-121192).
