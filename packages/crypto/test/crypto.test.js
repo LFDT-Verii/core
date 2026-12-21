@@ -224,23 +224,22 @@ describe('Crypto tests', () => {
     });
   });
   describe('generateRandomNumber', () => {
-    [
-      [1, 1, 9],
-      [6, 100000, 999999],
-      [10, 1000000000, 9999999999],
-      [14, 10000000000000, 99999999999999],
-    ].forEach(([length, min, max]) => {
+    const hasDigits = (number, length) =>
+      Number.isInteger(number) &&
+      number > 0 &&
+      String(number).length === length;
+
+    [1, 6, 10, 14].forEach((length) => {
       it(`should generate ${length}-digit integers`, async () => {
         const results = await Promise.all(
           Array.from({ length: 2000 }, () => generateRandomNumber(length)),
         );
-        const largest = Math.max(...results);
 
-        expect(results.every(Number.isInteger)).toBe(true);
-        expect(Math.min(...results)).toBeGreaterThanOrEqual(min);
-        expect(largest).toBeLessThanOrEqual(max);
+        expect(results.filter((number) => !hasDigits(number, length))).toEqual(
+          [],
+        );
         if (length === 10) {
-          expect(largest).toBeGreaterThan(5000000000);
+          expect(Math.max(...results)).toBeGreaterThan(5000000000);
         }
       });
     });
