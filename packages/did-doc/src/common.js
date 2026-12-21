@@ -16,9 +16,8 @@
 
 const newError = require('http-errors');
 const { default: bs58 } = require('bs58');
-const { find, isNil, isPlainObject, reduce } = require('lodash/fp');
+const { find, isPlainObject, reduce } = require('lodash/fp');
 const {
-  signPayload,
   generateKeyPair,
   hexFromJwk,
   jwkFromSecp256k1PublicKey,
@@ -65,30 +64,6 @@ const generatePublicKeySection = (
   }
 
   return publicKey;
-};
-
-const generateProof = (payload, privateKey, verificationMethod) => {
-  if (isNil(payload)) {
-    throw newError('Payload is null or undefined', {
-      payload,
-      privateKey,
-      verificationMethod,
-    });
-  }
-
-  const options = {
-    type: signatureKeyType,
-    proofPurpose: 'assertionMethod',
-    created: new Date().toISOString(),
-    verificationMethod,
-  };
-
-  const jws = signPayload(payload, hexFromJwk(privateKey), options);
-
-  return {
-    ...options,
-    jws,
-  };
 };
 
 const extractPublicKeyMethod = (didDoc, kid, keyHolderProp) => {
@@ -183,7 +158,6 @@ module.exports = {
   signatureKeyType,
   generateDidInfo,
   generatePublicKeySection,
-  generateProof,
   extractVerificationJwk,
   extractVerificationKey,
   extractVerificationMethod,

@@ -108,7 +108,7 @@ const loadIssuerData = (issuerPersona) => {
   }
   const issuer = common.loadPersonaFiles(issuerPersona);
 
-  const { privateKey } = common.generateDid(issuer);
+  const { privateKey } = common.generateDid();
   return {
     issuer,
     privateKey,

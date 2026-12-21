@@ -37,6 +37,12 @@ Apps that use `@verii/components-organizations-registrar` also need:
 - `react-admin` 5.15.6 or later, and the same release of every `ra-*` package the app depends on directly, such as `ra-core`. `ra-core` 5.15.5 installs `decode-uri-component` 0.2.2 (CVE-2026-118664, CVE-2026-45822) through `query-string`, and no fix fits that range. Check that `query-string` is gone from the lockfile.
 - `dompurify` 3.5.0 under `react-admin` (CVE-2026-144292, CVE-2026-140391).
 
+### [#1320](https://github.com/LFDT-Verii/core/pull/1320) `@verii/crypto` no longer depends on `elliptic`
+
+Every `elliptic` release is affected by GHSA-848j-6mx2-7j84 (CVE-2025-14505), and no patched release exists. `@verii/crypto` used it only in `signPayload` and `verifyPayload`, which signed the proofs `verifgen` added to its test DID documents. Nothing verified those proofs, so 1.4.2 removes both functions, `@verii/did-doc`'s `generateProof`, and the proofs. It also removes `verifgen verify`, which failed on every run.
+
 ## Backward incompatibilities
 
 - `mongodb` 7.8.0 and later ignore the experimental `timeoutMS` and `timeoutMode` options. A connection string that sets `timeoutMS` still connects, but nothing limits an operation's or a cursor's total time any more. Set per-stage timeouts instead (`serverSelectionTimeoutMS`, `waitQueueTimeoutMS`, `socketTimeoutMS`), and `maxTimeMS` on operations whose server execution time must be bounded.
+- `@verii/crypto` no longer exports `signPayload` or `verifyPayload`, and `@verii/did-doc` no longer exports `generateProof`. Nothing in Verii called them outside `verifgen`.
+- `verifgen` DID documents no longer have a `proof`, `verifgen did` no longer takes `--controller-persona`, and `verifgen verify` is gone.

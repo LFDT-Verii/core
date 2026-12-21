@@ -22,8 +22,6 @@ const {
   generateKeyPair,
   generateRandomNumber,
   generatePositive256BitHexString,
-  signPayload,
-  verifyPayload,
   generateRandomBytes,
   encrypt,
   encryptBuffer,
@@ -57,12 +55,8 @@ const toNodePublicKey = (publicKeyHex) => {
 };
 
 describe('Crypto tests', () => {
-  const { publicKey, privateKey } = {
-    publicKey:
-      '04ceb9d637ad9497fe351de6ac19c467a7efa1db808b65507f65bb9e156e1f0daefe33f91bd815ed3191a0850af94d4ac195faaa24460296848264d320def9fdf6',
-    privateKey:
-      '2367b74c3d55b9a180a69c6985cc4c18e5bf94844567757156adc65082d61ed3',
-  };
+  const publicKey =
+    '04ceb9d637ad9497fe351de6ac19c467a7efa1db808b65507f65bb9e156e1f0daefe33f91bd815ed3191a0850af94d4ac195faaa24460296848264d320def9fdf6';
 
   describe('generateRandomBytes', () => {
     const length = 12;
@@ -237,27 +231,6 @@ describe('Crypto tests', () => {
   it('Should return a random number with with 6 digit', async () => {
     const number = await generateRandomNumber(6);
     expect(number.toString()).toHaveLength(6);
-  });
-
-  describe('signing and verifying object payloads', () => {
-    it('should sign and verify an object payload', () => {
-      const payload = { message: 'TEST MESSAGE' };
-      const signature = signPayload(payload, privateKey);
-      expect(signature).toEqual(
-        // eslint-disable-next-line max-len
-        '304502202f13bea623e1ff6c9ca5e75ef47761e9e42f669cbe504f2b51f3ee59f407f72a022100e0ec7879886ec6333a0a17348ff1cd29dc68a1a73ac822ca0fc55f588a85b98d',
-      );
-      const verifiedPayload = verifyPayload(payload, signature, publicKey);
-      expect(verifiedPayload).toEqual(true);
-    });
-
-    it('should sign and fail to verify an object payload', () => {
-      const { publicKey: fakePublicKey } = generateKeyPair();
-      const payload = { message: 'TEST MESSAGE' };
-      const signature = signPayload(payload, privateKey);
-      const verifiedPayload = verifyPayload(payload, signature, fakePublicKey);
-      expect(verifiedPayload).toEqual(false);
-    });
   });
 
   describe('string format validation', () => {
