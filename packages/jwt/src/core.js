@@ -16,6 +16,7 @@
 
 const {
   SignJWT,
+  UnsecuredJWT,
   jwtVerify: joseJwtVerify,
   importJWK,
   calculateJwkThumbprint,
@@ -40,20 +41,22 @@ const {
   setOptionalSubject,
 } = require('./jwt-fp');
 const {
+  ES256K,
+  es256kJwsVerify,
+  es256kJwtVerify,
+  es256kSign,
+} = require('./es256k');
+const {
   hexFromJwk,
   jwkFromSecp256k1Key,
   jwkFromStringified,
+  publicJwkFromPrivateJwk,
   publicKeyFromPrivateKey,
   stringifyJwk,
 } = require('./key-transformer');
 
 const keyAlgorithmToJoseAlg = (keyAlgorithm = KeyAlgorithms.SECP256K1) =>
   keyAlgorithm === KeyAlgorithms.SECP256K1 ? 'ES256K' : keyAlgorithm;
-
-const toKeyObject = (key, header) => {
-  const alg = keyAlgorithmToJoseAlg(header?.alg ?? key.alg);
-  return importJWK(key, alg);
-};
 
 const DEFAULT_ASYMMETRIC_ALG = 'ES256K';
 const DEFAULT_SYMMETRIC_ALG = 'HS256';
@@ -85,10 +88,9 @@ const jwtSign = async (
   } = {},
 ) => {
   try {
-    const wrapper =
-      typeof payload.sign === 'function' ? payload : new SignJWT(payload);
-    const { key, alg } = await prepAlgAndKey(keyOrSecret, optionsAlg);
-    const jwt = flow(
+    const alg = resolveSigningAlg(keyOrSecret, optionsAlg);
+    const header = { typ: 'JWT', alg, ...options };
+    const setClaims = flow(
       setOptionalNotBefore(nbf),
       setOptionalJti(jti),
       setOptionalIssuer(issuer),
@@ -96,10 +98,17 @@ const jwtSign = async (
       setOptionalExpirationTime(exp ?? expiresIn),
       setOptionalSubject(subject),
       setIssuedAt(iat),
-      setProtectedHeader({ typ: 'JWT', alg, ...options }),
-    )(wrapper);
-
-    return jwt.sign(key);
+    );
+    if (alg === ES256K) {
+      return es256kSign(
+        setClaims(new UnsecuredJWT(payload)),
+        header,
+        keyOrSecret,
+      );
+    }
+    return setProtectedHeader(header, setClaims(new SignJWT(payload))).sign(
+      await toKeyOrSecret(keyOrSecret, alg),
+    );
   } catch (error) /* istanbul ignore next */ {
     if (['test', 'development'].includes(process.env.NODE_ENV)) {
       console.error(
@@ -130,25 +139,31 @@ const safeJwtDecode = (jwt) => {
 
 const jwtVerify = async (jwt, keyOrSecret, options = {}) => {
   const header = decodeProtectedHeader(jwt);
-  const keyObject = isString(keyOrSecret)
-    ? new TextEncoder().encode(keyOrSecret)
-    : await toKeyObject(keyOrSecret, header);
-  const { payload } = await joseJwtVerify(jwt, keyObject, {
-    clockTolerance: '120s',
-    ...options,
-  });
+  const verifyOptions = { clockTolerance: '120s', ...options };
+  if (header.alg === ES256K) {
+    const payload = es256kJwtVerify(jwt, header, keyOrSecret, verifyOptions);
+    return { header, payload };
+  }
+  const { payload } = await joseJwtVerify(
+    jwt,
+    await toVerificationKey(keyOrSecret, header.alg),
+    verifyOptions,
+  );
   return { header, payload };
 };
 
 const jwsVerify = async (jws, keyOrSecret, options = {}) => {
   const header = decodeProtectedHeader(jws);
-  const keyObject = isString(keyOrSecret)
-    ? new TextEncoder().encode(keyOrSecret)
-    : await toKeyObject(keyOrSecret, header);
-  const { payload } = await joseJwsVerify(jws, keyObject, {
-    clockTolerance: '120s',
-    ...options,
-  });
+  const verifyOptions = { clockTolerance: '120s', ...options };
+  if (header.alg === ES256K) {
+    const payload = es256kJwsVerify(jws, header, keyOrSecret, verifyOptions);
+    return { header, payload };
+  }
+  const { payload } = await joseJwsVerify(
+    jws,
+    await toVerificationKey(keyOrSecret, header.alg),
+    verifyOptions,
+  );
   return { header, payload: JSON.parse(new TextDecoder().decode(payload)) };
 };
 
@@ -194,18 +209,24 @@ const deriveJwk = (jwt, key) => {
   return jwkFromSecp256k1Key(candidate, false);
 };
 
-const prepAlgAndKey = async (keyOrSecret, optionsAlg) =>
+const resolveSigningAlg = (keyOrSecret, optionsAlg) =>
+  keyAlgorithmToJoseAlg(
+    isString(keyOrSecret)
+      ? (optionsAlg ?? DEFAULT_SYMMETRIC_ALG)
+      : (keyOrSecret.alg ?? optionsAlg ?? DEFAULT_ASYMMETRIC_ALG),
+  );
+
+const toKeyOrSecret = (keyOrSecret, alg) =>
   isString(keyOrSecret)
-    ? {
-        alg: keyAlgorithmToJoseAlg(optionsAlg ?? DEFAULT_SYMMETRIC_ALG),
-        key: new TextEncoder().encode(keyOrSecret),
-      }
-    : {
-        alg: keyAlgorithmToJoseAlg(
-          keyOrSecret.alg ?? optionsAlg ?? DEFAULT_ASYMMETRIC_ALG,
-        ),
-        key: await toKeyObject(keyOrSecret),
-      };
+    ? new TextEncoder().encode(keyOrSecret)
+    : importJWK(keyOrSecret, alg);
+
+// jose 6 refuses private keys for verification.
+const toVerificationKey = (keyOrSecret, alg) =>
+  toKeyOrSecret(
+    isString(keyOrSecret) ? keyOrSecret : publicJwkFromPrivateJwk(keyOrSecret),
+    alg,
+  );
 
 module.exports = {
   deriveJwk,

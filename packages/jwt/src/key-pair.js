@@ -14,17 +14,10 @@
  * limitations under the License.
  */
 
-const { CompactSign, compactVerify, importJWK } = require('jose');
-const { findKey, omit } = require('lodash/fp');
+const { findKey } = require('lodash/fp');
+const { jwtSign, jwtVerify } = require('./core');
 const { AlgorithmKeyProfiles } = require('./credential-envelope-verifier');
-
-const KEY_PAIR_PAYLOAD = new TextEncoder().encode('key-pair');
-
-// The private members of EC and RSA JWKs (RFC 7518 sections 6.2.2 and 6.3.2).
-const PRIVATE_JWK_MEMBERS = ['d', 'p', 'q', 'dp', 'dq', 'qi', 'oth'];
-
-const publicJwkFromPrivateJwk = (privateJwk) =>
-  omit(PRIVATE_JWK_MEMBERS, privateJwk);
+const { publicJwkFromPrivateJwk } = require('./key-transformer');
 
 const algFromJwk = (jwk) =>
   findKey(
@@ -36,11 +29,8 @@ const algFromJwk = (jwk) =>
 // only when both belong to the same key pair.
 const isMatchingKeyPair = async (privateJwk, publicJwk) => {
   try {
-    const alg = algFromJwk(privateJwk);
-    const jws = await new CompactSign(KEY_PAIR_PAYLOAD)
-      .setProtectedHeader({ alg })
-      .sign(await importJWK(privateJwk, alg));
-    await compactVerify(jws, await importJWK(publicJwk, alg));
+    const jwt = await jwtSign({}, privateJwk, { alg: algFromJwk(privateJwk) });
+    await jwtVerify(jwt, publicJwk);
     return true;
   } catch {
     return false;
