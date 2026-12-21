@@ -252,6 +252,9 @@ describe('Crypto tests', () => {
     const signature =
       '304602210098876fc5ec888c70873e1736f9a1a3db56cce831a8bd93598a46f090954723ae' +
       '022100c09cf34488e4097cf58527c1a8c00375407365743b196720a09aecb4059664eb';
+    const privateKeyBytes = Buffer.from(privateKey, 'hex');
+    const publicBytes = Buffer.from(publicKey, 'hex');
+    const derBytes = Buffer.from(signature, 'hex');
     const yParity = Number.parseInt(publicKey.slice(-1), 16) % 2;
     const hybridKey = `0${6 + yParity}${publicKey.slice(2)}`;
     const wrongParityHybridKey = `0${7 - yParity}${publicKey.slice(2)}`;
@@ -274,7 +277,8 @@ describe('Crypto tests', () => {
     [
       ['a private key with a trailing newline', `${privateKey}\n`],
       ['a private key with surrounding whitespace', ` \t${privateKey} \n`],
-      ['a Buffer private key', Buffer.from(privateKey, 'hex')],
+      ['a Buffer private key', privateKeyBytes],
+      ['a Uint8Array private key', new Uint8Array(privateKeyBytes)],
     ].forEach(([description, key]) => {
       it(`should sign with ${description}`, () => {
         const signed = signPayload(payload, key, options);
@@ -324,8 +328,12 @@ describe('Crypto tests', () => {
       ['an extra hex digit', { signed: `${signature}0` }],
       ['a non-hex prefix', { signed: `zz${signature}` }],
       ['an uppercase signature', { signed: signature.toUpperCase() }, true],
-      ['a Buffer public key', { key: Buffer.from(publicKey, 'hex') }, true],
-      ['a Buffer signature', { signed: Buffer.from(signature, 'hex') }, true],
+      ['a Buffer public key', { key: publicBytes }, true],
+      ['a Uint8Array public key', { key: new Uint8Array(publicBytes) }, true],
+      ['a Buffer signature', { signed: derBytes }, true],
+      ['a Uint8Array signature', { signed: new Uint8Array(derBytes) }, true],
+      ['a public key with a trailing newline', { key: `${publicKey}\n` }, true],
+      ['a signature ending in a newline', { signed: `${signature}\n` }, true],
       ['a hybrid public key', { key: hybridKey }, true],
     ].forEach(
       ([
@@ -348,7 +356,7 @@ describe('Crypto tests', () => {
 
     [
       ['a private key', privateKey],
-      ['a non-hex key', 'not-hex'],
+      ['a public key with a non-hex suffix', `${publicKey}zz`],
       ['an off-curve point', `04${'00'.repeat(64)}`],
       ['a hybrid public key with the wrong Y parity', wrongParityHybridKey],
     ].forEach(([description, key]) => {
