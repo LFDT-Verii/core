@@ -4,6 +4,10 @@
 
 `@fastify/swagger-ui` 6.1.5 removed `fastify.swaggerCSP`. On that release, `@verii/server-provider` 1.4.1 and earlier fail to start with `TypeError: Cannot read properties of undefined (reading 'script')`. 1.4.2 starts with every 6.x release and sends the same Content-Security-Policy.
 
+### [#1319](https://github.com/LFDT-Verii/core/pull/1319) The KMS signs raw bytes
+
+`@verii/db-kms` adds `kms.signBytes(data, keyId, alg)`, which signs bytes with a stored key and returns the signature in JWS form, for `ES256`, `ES256K` and `RS256`. It rejects other algorithms, and an algorithm that doesn't match the key. `@verii/jwt` exports `algFromJwk(jwk)`, which gives a JWK's JWS algorithm. The Credentialing Hub needs both for `@openid4vc` 0.11, whose signing callbacks sign the JWS signing input.
+
 ### [#1312](https://github.com/LFDT-Verii/core/pull/1312) Security updates to dependencies
 
 New minimum versions:
