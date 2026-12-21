@@ -3460,7 +3460,7 @@ importers:
         specifier: ^4.18.1
         version: 4.18.1
       mongodb:
-        specifier: 7.9.0
+        specifier: ^7.7.0
         version: 7.9.0
       nanoid:
         specifier: ^6.0.2
