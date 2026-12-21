@@ -28,8 +28,13 @@ const algFromJwk = (jwk) =>
 // Signs with the private JWK and verifies with the public JWK, so it holds
 // only when both belong to the same key pair.
 const isMatchingKeyPair = async (privateJwk, publicJwk) => {
+  const alg = algFromJwk(privateJwk);
+  if (alg == null) {
+    return false;
+  }
   try {
-    const jwt = await jwtSign({}, privateJwk, { alg: algFromJwk(privateJwk) });
+    // jwtSign prefers the JWK's own alg, which may not suit its kty and crv.
+    const jwt = await jwtSign({}, { ...privateJwk, alg });
     await jwtVerify(jwt, publicJwk);
     return true;
   } catch {
