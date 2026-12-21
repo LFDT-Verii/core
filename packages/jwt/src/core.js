@@ -111,14 +111,7 @@ const jwtSign = async (
     );
   } catch (error) /* istanbul ignore next */ {
     if (['test', 'development'].includes(process.env.NODE_ENV)) {
-      console.error(
-        `Error signing the payload ${JSON.stringify({
-          payload,
-          keyOrSecret,
-          options,
-        })}`,
-      );
-      console.error(error);
+      console.error('Error signing the payload', error);
     }
     throw error;
   }
