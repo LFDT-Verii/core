@@ -45,6 +45,7 @@ const { generateDocJwt } = require('../index');
 const jose5Fixtures = require('./fixtures/es256k-jose5.json');
 
 const es256kHeader = { typ: 'JWT', alg: 'ES256K' };
+const criticalHeader = { crit: ['example'], example: true };
 const iat = 1700000000;
 const currentDate = new Date(iat * 1000);
 const halfOrder =
@@ -176,6 +177,12 @@ describe('JWT Tests', () => {
       await expect(
         jwtSign(new SignJWT(payload), secp256kKeyPair.privateKey),
       ).rejects.toBeInstanceOf(TypeError);
+    });
+
+    it('should reject a critical header when signing ES256K', async () => {
+      await expect(
+        jwtSign(payload, secp256kKeyPair.privateKey, criticalHeader),
+      ).rejects.toBeInstanceOf(errors.JOSENotSupported);
     });
 
     it('should generate a ed25519 jwt', async () => {
@@ -437,6 +444,25 @@ describe('JWT Tests', () => {
     });
   });
 
+  describe('ES256K with a string secret', () => {
+    const { token } = jose5Fixtures[0];
+    const secretPrefix = 'dummy-hmac-secret';
+    const dummySecret = `${secretPrefix}-not-real-0123456789`;
+
+    for (const [name, call] of [
+      ['jwtVerify', () => jwtVerify(token, dummySecret)],
+      ['jwsVerify', () => jwsVerify(token, dummySecret)],
+      ['jwtSign', () => jwtSign({}, dummySecret, { alg: 'ES256K' })],
+    ]) {
+      it(`should reject in ${name} without exposing the secret`, async () => {
+        await expect(call()).rejects.toHaveProperty(
+          'message',
+          expect.not.stringContaining(secretPrefix),
+        );
+      });
+    }
+  });
+
   describe('ES256K verification failures', () => {
     const { token, publicJwk } = jose5Fixtures[0];
     const [encodedHeader, encodedPayload] = token.split('.');
@@ -469,10 +495,7 @@ describe('JWT Tests', () => {
 
     it('should reject a critical header even when marked as understood', async () => {
       const options = { crit: { example: true } };
-      const signingInput = [
-        { ...es256kHeader, crit: ['example'], example: true },
-        payload,
-      ]
+      const signingInput = [{ ...es256kHeader, ...criticalHeader }, payload]
         .map((part) => Buffer.from(JSON.stringify(part)).toString('base64url'))
         .join('.');
       const signature = sign('sha256', Buffer.from(signingInput), {
