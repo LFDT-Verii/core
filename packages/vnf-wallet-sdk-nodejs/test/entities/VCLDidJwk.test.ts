@@ -54,4 +54,19 @@ describe('VCLDidJwk', () => {
 
         expect(did).toEqual(expectedDid);
     });
+
+    test('generates the kid of a public key from its did:jwk', async () => {
+        const key = {
+            publicKey: createPublicKey({
+                key: expectedPublicJwk,
+                format: 'jwk',
+            }),
+        } as KeyPairKeyObjectResult;
+
+        const kid = await VCLDidJwk.Utils.generateKidFromDidJwk(key);
+        const did = await VCLDidJwk.Utils.generateDidJwk(key);
+
+        expect(kid).toEqual(expectedKid);
+        expect(kid).toEqual(`${did}#0`);
+    });
 });
