@@ -259,7 +259,11 @@ describe('Crypto tests', () => {
     });
 
     [
-      15, // First unsupported length.
+      -1,
+      0,
+      1.5,
+      Math.log10(60), // Both randomInt bounds are safe integers.
+      15,
       16, // The upper bound exceeds Number.MAX_SAFE_INTEGER.
       20, // Both bounds exceed Number.MAX_SAFE_INTEGER.
     ].forEach((length) => {
