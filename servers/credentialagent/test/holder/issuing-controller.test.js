@@ -54,7 +54,6 @@ const {
   VeriiProtocolVersions,
   VelocityRevocationListType,
 } = require('@verii/vc-checks');
-const { generateKeyPair: joseGenerateKeyPair, exportJWK } = require('jose');
 const { generateDidInfo, getDidUriFromJwk } = require('@verii/did-doc');
 const { ObjectId } = require('mongodb');
 const {
@@ -6400,7 +6399,6 @@ describe('Holder Issuing Test Suite', () => {
 
     describe('proof validation test suite', () => {
       let offer;
-      let joseKeyPair;
       let proofKeyPair;
       let didJwk;
       const loadChallengeConfig = () => ({
@@ -6467,11 +6465,7 @@ describe('Holder Issuing Test Suite', () => {
 
       beforeEach(async () => {
         await prepareData();
-        joseKeyPair = await joseGenerateKeyPair('ES256K');
-        proofKeyPair = {
-          privateKey: await exportJWK(joseKeyPair.privateKey),
-          publicKey: await exportJWK(joseKeyPair.publicKey),
-        };
+        proofKeyPair = generateKeyPair({ format: 'jwk' });
         didJwk = getDidUriFromJwk(proofKeyPair.publicKey);
       });
 
@@ -6834,11 +6828,7 @@ describe('Holder Issuing Test Suite', () => {
         );
       });
       it('should return 200 and approve offer ES256', async () => {
-        joseKeyPair = await joseGenerateKeyPair('ES256', { crv: 'P-256' });
-        proofKeyPair = {
-          privateKey: await exportJWK(joseKeyPair.privateKey),
-          publicKey: await exportJWK(joseKeyPair.publicKey),
-        };
+        proofKeyPair = generateKeyPair({ curve: 'P-256', format: 'jwk' });
         didJwk = getDidUriFromJwk(proofKeyPair.publicKey);
         const challenge = await buildSignedChallenge();
         const response = await postFinalizeOffers({
