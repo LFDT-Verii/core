@@ -240,6 +240,14 @@ describe('db kms', () => {
         'Unsupported JWS algorithm PS256',
       );
     });
+
+    it('should reject a supported JWS algorithm that does not match the key', async () => {
+      const { id } = await kms.createKey(keySpecs.es256);
+
+      await expect(kms.signBytes(data, id, 'RS256')).rejects.toThrow(
+        new Error(`JWS algorithm RS256 does not match key ${id}`),
+      );
+    });
   });
 
   describe('jwt operations', () => {
