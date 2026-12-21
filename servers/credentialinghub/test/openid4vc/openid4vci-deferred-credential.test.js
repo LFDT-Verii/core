@@ -43,7 +43,8 @@ const {
 
 mock.module('@verii/http-client', { namedExports: mockHttpClientModule });
 
-const { jwtDecode, jwtSign, jwtVerify } = require('@verii/jwt');
+const { jwtDecode, jwtSign } = require('@verii/jwt');
+const { createLocalJWKSet, jwtVerify } = require('jose');
 const { getUnixTime } = require('date-fns');
 const { DID_FORMAT, NANO_ID_FORMAT } = require('@verii/test-regexes');
 const { mongoify } = require('@verii/tests-helpers');
@@ -153,14 +154,15 @@ describe('openid4vc deferred credential test suite', () => {
 
     [
       ['secp256k1', 'ES256K'],
-      ['P-256', 'ES256'],
-    ].forEach(([curve, expectedAlg]) => {
+      // Signed authorization metadata defaults to ES256K without a JWK alg.
+      ['P-256', 'ES256', { alg: 'ES256', key_ops: ['sign'], ext: true }],
+    ].forEach(([curve, expectedAlg, exchangesKeyJwkOverrides]) => {
       it(`should issue a claimable credential with a ${expectedAlg} access token verifiable against the tenant JWKS`, async () => {
         const { tenant: tokenTenant, exchangesKey } = await constructTenant(
           persistTenant,
           persistKey,
           {},
-          { exchangesKeyCurve: curve },
+          { exchangesKeyCurve: curve, exchangesKeyJwkOverrides },
         );
         const { depot: tokenDepot } = await persistDeferredDepot(tokenTenant);
         const credential = await persistCredential({
@@ -169,32 +171,31 @@ describe('openid4vc deferred credential test suite', () => {
         });
         const tenantId = tokenTenant._id;
         const token = await requestAccessToken(tenantId);
+        const metadataResponse = await fastify.injectJson({
+          method: 'GET',
+          url: `/.well-known/oauth-authorization-server/r/${tenantId}`,
+        });
+        expect(metadataResponse.statusCode).toEqual(200);
+        const { issuer, jwks_uri: jwksUri } = jwtDecode(
+          metadataResponse.json.signed_metadata,
+        ).payload;
         const jwksResponse = await fastify.injectJson({
           method: 'GET',
-          url: `/r/${tenantId}/oauth/jwks.json`,
+          url: new URL(jwksUri).pathname,
         });
         expect(jwksResponse.statusCode).toEqual(200);
-        const { alg, kid } = jwtDecode(token).header;
-        expect(kid).toEqual(expect.any(String));
-        const publicJwk = jwksResponse.json.keys.find((key) => key.kid === kid);
+        const { kid } = jwtDecode(token).header;
+        const { kty, crv, x, y } = exchangesKey.publicJwk;
+        expect(jwksResponse.json).toEqual({
+          keys: [{ kty, crv, x, y, kid, alg: expectedAlg, use: 'sig' }],
+        });
+        await jwtVerify(token, createLocalJWKSet(jwksResponse.json), {
+          issuer,
+        });
 
         const response = await requestDeferredIdentifier({ tenantId, token });
 
-        expect({
-          alg,
-          publicJwk,
-          credentialStatus: response.statusCode,
-        }).toEqual({
-          alg: expectedAlg,
-          publicJwk: {
-            ...exchangesKey.publicJwk,
-            kid,
-            alg: expectedAlg,
-            use: 'sig',
-          },
-          credentialStatus: 200,
-        });
-        await jwtVerify(token, publicJwk);
+        expect(response.statusCode).toEqual(200);
         expectCredentialResponse(response);
         await expectIssued(credential, response);
       });

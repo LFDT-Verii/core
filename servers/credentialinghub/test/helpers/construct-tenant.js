@@ -25,7 +25,7 @@ const constructTenant = async (
   persistTenant,
   persistKey,
   tenantOverrides = {},
-  { exchangesKeyCurve } = {},
+  { exchangesKeyCurve, exchangesKeyJwkOverrides } = {},
 ) => {
   const tenant = await persistTenant(tenantOverrides);
   const issuerKeyPair = generateKeyPair({ format: 'jwk' });
@@ -37,8 +37,11 @@ const constructTenant = async (
   const exchangesKey = exchangesKeyCurve
     ? await persistKey({
         tenant,
-        key: generateKeyPair({ curve: exchangesKeyCurve, format: 'jwk' })
-          .privateKey,
+        key: {
+          ...generateKeyPair({ curve: exchangesKeyCurve, format: 'jwk' })
+            .privateKey,
+          ...exchangesKeyJwkOverrides,
+        },
         kidFragment: '#exchanges-key',
         purposes: [KeyPurposes.EXCHANGES],
       })

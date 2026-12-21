@@ -3487,6 +3487,9 @@ importers:
       expect:
         specifier: 30.5.2
         version: 30.5.2
+      jose:
+        specifier: ^5.10.0
+        version: 5.10.0
       nanoid-dictionary:
         specifier: 5.0.0
         version: 5.0.0
