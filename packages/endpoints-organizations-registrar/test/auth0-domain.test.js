@@ -15,34 +15,30 @@
  *
  */
 
-const { after, before, describe, it } = require('node:test');
+const { it } = require('node:test');
 const { expect } = require('expect');
 const { testIAMSuperUser } = require('@verii/tests-helpers');
 const nock = require('./helpers/nock');
 const buildFastify = require('./helpers/build-fastify');
 
-// Local dev points OAUTH0_DOMAIN at localauth0 with a URL, which auth0's ManagementClient rejects
-const auth0Domain = 'http://auth0:3000';
-const auth0Origin = 'https://auth0:3000';
+const domains = [
+  ['local dev URL', 'http://auth0:3000', 'https://auth0:3000'],
+  ['trailing newline', 'review-auth0.test\n', 'https://review-auth0.test'],
+];
 
-describe('Auth0 domain given as a URL', () => {
-  let fastify;
-  let previousAuth0Domain;
+domains.forEach(([description, auth0Domain, auth0Origin]) => {
+  it(`starts the server and calls the Management API at the bare host (${description})`, async (t) => {
+    const previousAuth0Domain = process.env.OAUTH0_DOMAIN;
+    t.after(() => {
+      process.env.OAUTH0_DOMAIN = previousAuth0Domain;
+      nock.cleanAll();
+    });
 
-  before(async () => {
-    previousAuth0Domain = process.env.OAUTH0_DOMAIN;
     process.env.OAUTH0_DOMAIN = auth0Domain;
-    fastify = buildFastify();
+    const fastify = buildFastify();
+    t.after(() => fastify.close());
     await fastify.ready();
-  });
 
-  after(async () => {
-    await fastify.close();
-    process.env.OAUTH0_DOMAIN = previousAuth0Domain;
-    nock.cleanAll();
-  });
-
-  it('should start the server and call the management api at the bare host', async () => {
     const userId = 'auth0|1';
     const tokenScope = nock(auth0Origin).post('/oauth/token').reply(200, {
       access_token: 'management-token',
