@@ -94,7 +94,7 @@ const generateKeyPair = (options = {}) => {
 
 const signPayload = (payload, privateKey, options) => {
   const key = crypto.createPrivateKey({
-    key: omit(['use'], jwkFromSecp256k1Key(privateKey)),
+    key: jwkFromSecp256k1Key(privateKey),
     format: 'jwk',
   });
   const signedValue = prepareSignedValue(payload, options);
@@ -105,7 +105,7 @@ const signPayload = (payload, privateKey, options) => {
 const verifyPayload = (payload, signature, publicKey, options) => {
   try {
     const key = crypto.createPublicKey({
-      key: omit(['use'], jwkFromSecp256k1PublicKey(publicKey)),
+      key: jwkFromSecp256k1PublicKey(publicKey),
       format: 'jwk',
     });
     const signedValue = prepareSignedValue(payload, options);
