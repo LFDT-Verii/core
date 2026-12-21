@@ -161,8 +161,12 @@ const doDecrypt = (encrypted, secret, callback) => {
 };
 
 // randomInt limits its range to 2^48, so 14 digits is the most it supports.
-const generateRandomNumber = async (length) =>
-  crypto.randomInt(10 ** (length - 1), 10 ** length);
+const generateRandomNumber = async (length) => {
+  if (length > 14) {
+    throw new RangeError('length must be at most 14');
+  }
+  return crypto.randomInt(10 ** (length - 1), 10 ** length);
+};
 
 const isStringHex = (str) => HEX_FORMAT.test(str);
 
