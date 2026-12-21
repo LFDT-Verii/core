@@ -239,28 +239,92 @@ describe('Crypto tests', () => {
     expect(number.toString()).toHaveLength(6);
   });
 
-  describe('signing and verifying object payloads', () => {
-    it('should sign and verify an object payload', () => {
-      const payload = { message: 'TEST MESSAGE' };
-      const signature = signPayload(payload, privateKey);
-      const verifiedPayload = verifyPayload(payload, signature, publicKey);
-      expect(verifiedPayload).toEqual(true);
+  describe('signPayload and verifyPayload', () => {
+    const payload = { id: 'did:example:123', proof: { jws: 'ignored' } };
+    const options = {
+      type: 'JsonWebKey2020',
+      proofPurpose: 'assertionMethod',
+      created: '2026-12-21T00:00:00.000Z',
+      verificationMethod: 'did:example:123#key-1',
+      jws: 'ignored',
+    };
+    const signature = signPayload(payload, privateKey, options);
+
+    [
+      ['an object payload without options', payload, undefined],
+      ['an object payload and options', payload, options],
+      ['JSON inputs', JSON.stringify(payload), JSON.stringify(options)],
+    ].forEach(([description, input, proofOptions]) => {
+      it(`should sign ${description} as lowercase DER hex`, () => {
+        const signed = signPayload(input, privateKey, proofOptions);
+
+        expect(signed).toMatch(/^30(?:[0-9a-f]{2})+$/);
+        expect(verifyPayload(input, signed, publicKey, proofOptions)).toBe(
+          true,
+        );
+      });
     });
 
     it('should verify an object payload signature made by elliptic', () => {
-      const payload = { message: 'TEST MESSAGE' };
-      const signature =
+      const legacyPayload = { message: 'TEST MESSAGE' };
+      const legacySignature =
         // eslint-disable-next-line max-len
         '304502202f13bea623e1ff6c9ca5e75ef47761e9e42f669cbe504f2b51f3ee59f407f72a022100e0ec7879886ec6333a0a17348ff1cd29dc68a1a73ac822ca0fc55f588a85b98d';
-      expect(verifyPayload(payload, signature, publicKey)).toEqual(true);
+      expect(verifyPayload(legacyPayload, legacySignature, publicKey)).toBe(
+        true,
+      );
     });
 
-    it('should sign and fail to verify an object payload', () => {
-      const { publicKey: fakePublicKey } = generateKeyPair();
-      const payload = { message: 'TEST MESSAGE' };
-      const signature = signPayload(payload, privateKey);
-      const verifiedPayload = verifyPayload(payload, signature, fakePublicKey);
-      expect(verifiedPayload).toEqual(false);
+    it('should verify an elliptic proof signature with changed proof and jws', () => {
+      const ellipticSignature =
+        '304602210098876fc5ec888c70873e1736f9a1a3db56cce831a8bd93598a46f090954723ae' +
+        '022100c09cf34488e4097cf58527c1a8c00375407365743b196720a09aecb4059664eb';
+
+      expect(
+        verifyPayload(
+          { ...payload, proof: { jws: 'changed' } },
+          ellipticSignature,
+          publicKey,
+          { ...options, jws: 'changed' },
+        ),
+      ).toBe(true);
+    });
+
+    [
+      ['a wrong public key', { key: generateKeyPair().publicKey }],
+      ['a changed payload', { input: { ...payload, id: 'did:example:456' } }],
+      ['changed options', { proofOptions: { ...options, created: 'changed' } }],
+      ['a malformed signature', { signed: '3000' }],
+      ['a truncated signature', { signed: signature.slice(0, -2) }],
+      ['an empty signature', { signed: '' }],
+    ].forEach(
+      ([
+        description,
+        {
+          input = payload,
+          signed = signature,
+          key = publicKey,
+          proofOptions = options,
+        },
+      ]) => {
+        it(`should return false for ${description}`, () => {
+          expect(verifyPayload(input, signed, key, proofOptions)).toBe(false);
+        });
+      },
+    );
+
+    [
+      ['a private key', privateKey],
+      ['a non-hex key', 'not-hex'],
+      ['an off-curve point', `04${'00'.repeat(64)}`],
+    ].forEach(([description, key]) => {
+      it(`should throw with verification context for ${description}`, () => {
+        expect(() => verifyPayload(payload, signature, key, options)).toThrow(
+          expect.objectContaining({
+            data: expect.objectContaining({ function: 'verifyPayload' }),
+          }),
+        );
+      });
     });
   });
 
