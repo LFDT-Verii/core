@@ -6,13 +6,13 @@ import { userEvent } from '@testing-library/user-event';
 import { CustomRoutes } from 'react-admin';
 import { Route } from 'react-router';
 import AllOrganizations from '@/pages/organizations/AllOrganizations.jsx';
-import ServicesList from '@/pages/services/ServicesList.jsx';
 import {
   buildOrganization,
   createRegistrarAuth,
   mockRegistrarFetch,
   registrarApi,
   renderRegistrarApp,
+  servicesRoute,
   superuserScope,
   userId,
 } from '@/test/registrarAppTestHelpers.jsx';
@@ -64,7 +64,6 @@ const pagedOrganizations = [
 ];
 
 const HomePage = () => <h1>Registrar home</h1>;
-const UnusedServiceForm = () => null;
 
 const renderOrganizations = (mock, organizations, { scope = superuserScope, routes } = {}) => {
   const groupId = organizations[0].id;
@@ -81,12 +80,7 @@ const renderOrganizations = (mock, organizations, { scope = superuserScope, rout
     children: (
       <CustomRoutes>
         <Route path="/all-organizations" element={<AllOrganizations />} />
-        <Route
-          path="/services"
-          element={
-            <ServicesList EditComponent={UnusedServiceForm} CreateComponent={UnusedServiceForm} />
-          }
-        />
+        {servicesRoute}
       </CustomRoutes>
     ),
   });
