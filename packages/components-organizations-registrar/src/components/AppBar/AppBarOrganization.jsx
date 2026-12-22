@@ -44,7 +44,7 @@ const AppBarOrganization = () => {
 
   const { data: allOrganizations, isLoading } = useGetList('organizations', undefined, {
     onSuccess: ({ data }) => {
-      if (!data) {
+      if (!data?.length) {
         return;
       }
 

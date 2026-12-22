@@ -28,6 +28,8 @@ export const dataResources = {
   SEARCH_PROFILES: 'search-profiles',
   SETUP_IMAGE_UPLOAD: 'setup_image_upload',
   IMAGE_UPLOAD: 'image_upload',
+  ACTIVATE_SERVICES: 'activate-services',
+  DEACTIVATE_SERVICES: 'deactivate-services',
 };
 
 const remoteDataProvider = (config, auth) => {
@@ -208,6 +210,14 @@ const remoteDataProvider = (config, auth) => {
               body: JSON.stringify(params.data),
             }).then(({ json }) => ({ data: { ...json, id: json.invitation.id } }));
           }
+          case dataResources.ACTIVATE_SERVICES:
+          case dataResources.DEACTIVATE_SERVICES: {
+            url = `${apiUrl}/${dataResources.ORGANIZATIONS}/${params.meta.organizationId}/${resource}`;
+            return client(url, {
+              method: 'POST',
+              body: JSON.stringify(params.data),
+            }).then(({ json }) => ({ data: { ...json, id: params.meta.organizationId } }));
+          }
           case dataResources.TEST_WEBHOOK: {
             url = `${apiUrl}/${resource}`;
             return client(url, {
@@ -314,7 +324,7 @@ const remoteDataProvider = (config, auth) => {
         }
         return client(url, {
           method: 'DELETE',
-        });
+        }).then(() => ({ data: { id: params.id } }));
       },
       //
       // deleteMany: (resource, params) => {
