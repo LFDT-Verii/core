@@ -40,6 +40,7 @@ import Loading from '@/components/Loading.jsx';
 import useSelectedOrganization from '@/state/selectedOrganizationState.js';
 import useIsSuperuser from '@/utils/auth/useIsSuperuser.js';
 import useCountryCodes from '@/utils/countryCodes.js';
+import { getHost } from '@/utils/index.jsx';
 import { getServiceTitle, splitServicesByApproval } from '@/utils/organizationServices.js';
 
 const ROWS_PER_PAGE = 10;
@@ -236,8 +237,6 @@ OrganizationsTable.propTypes = {
   // eslint-disable-next-line react/forbid-prop-types
   rows: PropTypes.array.isRequired,
 };
-
-const getHost = (website) => website?.replace(/^https?:\/\/([^/]+).*$/, '$1');
 
 const sx = {
   toolbar: {
