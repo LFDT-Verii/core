@@ -46,6 +46,7 @@ const ListItem = ({
   content,
   showActions,
   actions,
+  actionsDisabled,
   markForDelete,
   onUndoDelete,
   undoText,
@@ -142,7 +143,7 @@ const ListItem = ({
                     variant="outlined"
                     sx={sx.button}
                     startIcon={actions[0].icon}
-                    disabled={actions[0].disabled}
+                    disabled={actionsDisabled}
                     onClick={() => actions[0].action(id)}
                   >
                     {actions[0].title}
@@ -152,7 +153,7 @@ const ListItem = ({
                   <Button
                     variant="contained"
                     startIcon={actions[1].icon}
-                    disabled={actions[1].disabled}
+                    disabled={actionsDisabled}
                     onClick={() => actions[1].action(id)}
                   >
                     {actions[1].title}
@@ -236,9 +237,9 @@ ListItem.propTypes = {
       title: PropTypes.string,
       icon: PropTypes.element,
       action: PropTypes.func,
-      disabled: PropTypes.bool,
     }),
   ),
+  actionsDisabled: PropTypes.bool,
   content: PropTypes.arrayOf(
     PropTypes.arrayOf(
       PropTypes.shape({

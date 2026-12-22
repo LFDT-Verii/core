@@ -126,9 +126,8 @@ const OrganizationServicesList = ({
       title: 'EDIT',
       icon: <EditIcon />,
       action: (id) => setParams({ id }),
-      disabled: approvals.isBusy,
     }),
-    [setParams, approvals.isBusy],
+    [setParams],
   );
 
   const deleteAction = useMemo(
@@ -136,13 +135,11 @@ const OrganizationServicesList = ({
       title: 'DELETE',
       icon: <DeleteIcon />,
       action: (id) => setServiceToDelete(id),
-      disabled: approvals.isBusy,
     }),
-    [setServiceToDelete, approvals.isBusy],
+    [setServiceToDelete],
   );
 
   const isLoadingVisible = isLoading || (isFetching && !approvals.isBusy);
-  const isApprovalVisible = approvals.isSuperuser && !isLoadingVisible;
 
   const redirect = useRedirect();
   const handleCloseEdit = () => {
@@ -158,7 +155,7 @@ const OrganizationServicesList = ({
           Issuing, Verifying, Operating a Credential Agent and/or operating a Node.
         </Typography>
       </Box>
-      {isApprovalVisible && data && (
+      {approvals.isSuperuser && !isLoadingVisible && data && (
         <ApprovalsPanel
           organization={data}
           isBusy={approvals.isBusy}
@@ -200,6 +197,7 @@ const OrganizationServicesList = ({
             }
             showActions
             actions={[editAction, deleteAction]}
+            actionsDisabled={approvals.isBusy}
             content={[
               [
                 { name: 'service id', value: service.id, isLink: false },
@@ -224,7 +222,7 @@ const OrganizationServicesList = ({
               ],
             ]}
             footer={
-              isApprovalVisible && (
+              approvals.isSuperuser && (
                 <ServiceApproval
                   service={service}
                   isBusy={approvals.isBusy}
