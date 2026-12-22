@@ -21,6 +21,7 @@ import React from 'react';
 import { Auth0Provider } from '@auth0/auth0-react';
 import OrganizationIcon from '@mui/icons-material/Business';
 import {
+  AllOrganizations,
   OrganizationShow,
   OrganizationEdit,
   OrganizationCreate,
@@ -112,6 +113,9 @@ const PrivateRegistrarApp = () => {
           <Resource name="services" list={ServicesList} create={ServicesList} />
           <Resource name="users" />
           <Resource name="invitations" list={InvitationsList} create={InvitationsList} />
+          <CustomRoutes>
+            <Route path="/all-organizations" element={<AllOrganizations />} />
+          </CustomRoutes>
           <CustomRoutes noLayout>
             <Route exact path="/invitations/:code" element={<CreateOrganisationFromInvitation />} />
           </CustomRoutes>

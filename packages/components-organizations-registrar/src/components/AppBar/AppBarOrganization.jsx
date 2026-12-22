@@ -16,6 +16,7 @@
 
 import React from 'react';
 import { useLogout, useRedirect, useGetList } from 'react-admin';
+import { useLocation } from 'react-router';
 import {
   Box,
   Button,
@@ -39,6 +40,7 @@ const AppBarOrganization = () => {
   const { getCountryNameByCode } = useCountryCodes();
   const isHidden = useIsHideSidebar();
   const redirect = useRedirect();
+  const { pathname } = useLocation();
   const [did, setDid] = useSelectedOrganization();
   const logout = useLogout();
 
@@ -54,7 +56,12 @@ const AppBarOrganization = () => {
 
       setDid(data[0].id);
     },
-    onError: () => redirect('/'),
+    onError: () => {
+      // All organizations shows the error itself. Redirecting would loop, as Dashboard sends superusers back to it.
+      if (pathname !== '/all-organizations') {
+        redirect('/');
+      }
+    },
   });
 
   const [anchorEl, setAnchorEl] = React.useState(null);

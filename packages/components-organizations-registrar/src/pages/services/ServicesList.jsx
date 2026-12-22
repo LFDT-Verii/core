@@ -31,7 +31,7 @@ import useSelectedOrganization from '@/state/selectedOrganizationState.js';
 import { dataResources } from '@/utils/remoteDataProvider.js';
 import useParticipantAgreementState from '@/state/participantAgreementState.js';
 import ServiceCreateForm from './ServiceCreateForm.jsx';
-import { serviceTypeTitlesMap } from '../../utils/serviceTypes.js';
+import { getServiceTitle } from '../../utils/organizationServices.js';
 import { buildServiceContent } from './utils/buildServiceContent.js';
 import useDeleteService from './useDeleteService.js';
 
@@ -90,16 +90,6 @@ const ServicesList = ({
       refetchOrganizationServices();
     },
   });
-
-  const serviceTitle = (service) => {
-    if (service.type === 'VlcContactIssuer_v1') {
-      if (service.credentialTypes?.includes('EmailV1.0')) {
-        return 'Primary Source Email Issuer (eg. Email Service Provider)';
-      }
-      return 'Primary Source Phone Issuer (eg. Telco)';
-    }
-    return serviceTypeTitlesMap[service.type] || service.type;
-  };
 
   // eslint-disable-next-line consistent-return
   const onSave = async (payload) => {
@@ -178,7 +168,7 @@ const ServicesList = ({
           <ListItem
             key={service.id}
             id={service.id}
-            title={serviceTitle(service)}
+            title={getServiceTitle(service)}
             status={
               service.activated
                 ? { title: 'ACTIVATED', color: 'primary.success' }

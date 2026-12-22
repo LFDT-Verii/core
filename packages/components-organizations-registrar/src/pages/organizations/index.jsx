@@ -14,6 +14,7 @@
  * limitations under the License.
  *
  */
+export { default as AllOrganizations } from './AllOrganizations.jsx';
 export { default as OrganizationAddService } from './OrganizationAddService.jsx';
 export { default as OrganizationCreate } from './OrganizationCreate.jsx';
 export { default as OrganizationEdit } from './OrganizationEdit.jsx';
