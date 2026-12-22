@@ -25,9 +25,7 @@ const {
 } = require('node:test');
 const { expect } = require('expect');
 
-const mockSendError = mock.fn((err) => {
-  console.log(`fake capturing exception: ${err.message}`);
-});
+const mockSendError = mock.fn();
 const mockInitSendError = mock.fn(() =>
   Promise.resolve({ sendError: mockSendError }),
 );
@@ -1077,6 +1075,12 @@ describe('Organization Registrar Test Suite', { timeout: 20000 }, () => {
   });
 
   describe('Organization Soft Delete', () => {
+    const credentialAgentService = {
+      id: '#credentialagent-1',
+      type: ServiceTypes.CredentialAgentOperatorType,
+      serviceEndpoint: 'https://agent.samplevendor.com/acme',
+    };
+
     beforeEach(() => {
       mockAuth0ClientDelete.mock.resetCalls();
       mockAuth0ClientGrantDelete.mock.resetCalls();
@@ -1099,16 +1103,9 @@ describe('Organization Registrar Test Suite', { timeout: 20000 }, () => {
     });
 
     it('Should fail to delete an organization with activated services', async () => {
-      const services = [
-        {
-          id: '#credentialagent-1',
-          type: ServiceTypes.CredentialAgentOperatorType,
-          serviceEndpoint: 'https://agent.samplevendor.com/acme',
-        },
-      ];
       const organization = await persistOrganization({
-        service: services,
-        activatedServiceIds: map('id', services),
+        service: [credentialAgentService],
+        activatedServiceIds: [credentialAgentService.id],
       });
       const response = await fastify.injectJson({
         method: 'DELETE',
@@ -1185,13 +1182,8 @@ describe('Organization Registrar Test Suite', { timeout: 20000 }, () => {
       (scenario) => {
         it(`Should soft delete an organization with deactivated operators (${scenario})`, async () => {
           const auth0Fails = scenario === 'Auth0 failure';
-          const monitoringFails = scenario === 'Better Uptime failure';
           const services = [
-            {
-              id: '#credentialagent-1',
-              type: ServiceTypes.CredentialAgentOperatorType,
-              serviceEndpoint: 'https://agent.samplevendor.com/acme',
-            },
+            credentialAgentService,
             {
               id: '#node-1',
               type: ServiceTypes.NodeOperatorType,
@@ -1226,7 +1218,7 @@ describe('Organization Registrar Test Suite', { timeout: 20000 }, () => {
           );
           const monitorNock = mockMonitorList(monitors, services.length)
             .delete('/api/v2/monitors/1')
-            .reply(monitoringFails ? 503 : 204)
+            .reply(scenario === 'Better Uptime failure' ? 503 : 204)
             .delete('/api/v2/monitors/2')
             .reply(204)
             .delete('/api/v2/monitors/3')
