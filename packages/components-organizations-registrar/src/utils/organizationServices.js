@@ -15,7 +15,9 @@
  */
 
 import { partition } from 'lodash-es';
-import { serviceTypeTitlesMap } from './serviceTypes.js';
+import { CREDENTIAL_TYPES_IDS, serviceTypeTitlesMap } from './serviceTypes.js';
+
+export const formatServiceCount = (count) => `${count} ${count === 1 ? 'service' : 'services'}`;
 
 export const getServiceTitle = (service) => {
   if (service.type === 'VlcContactIssuer_v1') {
@@ -26,6 +28,9 @@ export const getServiceTitle = (service) => {
   }
   return serviceTypeTitlesMap[service.type] || service.type;
 };
+
+export const isCredentialAgent = ({ type }) =>
+  type === CREDENTIAL_TYPES_IDS.VLC_CREDENTIAL_AGENT_OPERATOR;
 
 export const splitServicesByApproval = ({ services, activatedServiceIds }) => {
   const [approved, notApproved] = partition(services, ({ id }) =>

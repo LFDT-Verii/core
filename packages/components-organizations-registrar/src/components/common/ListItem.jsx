@@ -49,6 +49,7 @@ const ListItem = ({
   markForDelete,
   onUndoDelete,
   undoText,
+  footer,
 }) => {
   return (
     <Card sx={sx.card} elevation={3}>
@@ -136,6 +137,7 @@ const ListItem = ({
                     variant="outlined"
                     sx={sx.button}
                     startIcon={actions[0].icon}
+                    disabled={actions[0].disabled}
                     onClick={() => actions[0].action(id)}
                   >
                     {actions[0].title}
@@ -145,6 +147,7 @@ const ListItem = ({
                   <Button
                     variant="contained"
                     startIcon={actions[1].icon}
+                    disabled={actions[1].disabled}
                     onClick={() => actions[1].action(id)}
                   >
                     {actions[1].title}
@@ -155,13 +158,14 @@ const ListItem = ({
           </>
         )}
       </Stack>
+      {footer}
       {markForDelete && ListItemDeleted(onUndoDelete, undoText)}
     </Card>
   );
 };
 
 const sx = {
-  card: { display: 'flex', my: 2, position: 'relative' },
+  card: { display: 'flex', flexDirection: 'column', my: 2, position: 'relative' },
   cardContent: {
     display: 'flex',
     flex: 1,
@@ -223,6 +227,7 @@ ListItem.propTypes = {
       title: PropTypes.string,
       icon: PropTypes.element,
       action: PropTypes.func,
+      disabled: PropTypes.bool,
     }),
   ),
   content: PropTypes.arrayOf(
@@ -236,6 +241,7 @@ ListItem.propTypes = {
   markForDelete: PropTypes.bool,
   onUndoDelete: PropTypes.func,
   undoText: PropTypes.string,
+  footer: PropTypes.node,
 };
 
 export default ListItem;
