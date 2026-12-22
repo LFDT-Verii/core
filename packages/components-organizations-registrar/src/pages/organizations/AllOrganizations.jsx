@@ -15,7 +15,7 @@
  */
 
 import { useMemo, useState } from 'react';
-import { Link, Navigate } from 'react-router';
+import { Navigate } from 'react-router';
 import {
   Box,
   Button,
@@ -33,7 +33,7 @@ import {
 } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import PropTypes from 'prop-types';
-import { useGetList } from 'react-admin';
+import { useGetList, useRedirect } from 'react-admin';
 import InfoBlock from '@/components/common/infoBlock.jsx';
 import OrganizationAvatar from '@/components/common/OrganizationAvatar.jsx';
 import Loading from '@/components/Loading.jsx';
@@ -170,6 +170,12 @@ const isNameMatch = ({ profile }, search) =>
 const OrganizationsTable = ({ rows }) => {
   const { getCountryNameByCode } = useCountryCodes();
   const [, setDid] = useSelectedOrganization();
+  const redirect = useRedirect();
+
+  const handleReview = (did) => {
+    setDid(did);
+    redirect('/services');
+  };
 
   return (
     <TableContainer sx={sx.tableContainer}>
@@ -209,12 +215,10 @@ const OrganizationsTable = ({ rows }) => {
               <TableCell>{`${approved.length} of ${approved.length + notApproved.length}`}</TableCell>
               <TableCell align="right">
                 <Button
-                  component={Link}
-                  to="/services"
                   variant="outlined"
                   color="secondary"
                   aria-label={`Review ${profile.name}`}
-                  onClick={() => setDid(id)}
+                  onClick={() => handleReview(id)}
                 >
                   Review
                 </Button>

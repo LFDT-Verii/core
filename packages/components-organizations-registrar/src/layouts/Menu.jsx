@@ -45,6 +45,15 @@ const sxStyles = {
     lineHeight: '19.6px',
     whiteSpace: 'break-spaces',
 
+    // react-admin sets noWrap on the label.
+    '& .MuiTypography-root': {
+      whiteSpace: 'inherit',
+    },
+    // At the default 40px, "ORGANIZATIONS" doesn't fit on a line.
+    '& .RaMenuItemLink-icon': {
+      minWidth: 24,
+    },
+
     '&.RaMenuItemLink-active': {
       color: 'primary.main',
       '& svg': {
