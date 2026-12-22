@@ -1,6 +1,6 @@
 {
   "name": "@verii/sample-data",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "description": "Organizations, metadata and credentials that can be used for testing.",
   "repository": "https://github.com/LFDT-Verii/core",
   "main": "index.js",

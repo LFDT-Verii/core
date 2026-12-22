@@ -1,6 +1,6 @@
 {
   "name": "@verii/verii-issuing",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "description": "Verii Issuing Package",
   "repository": "https://github.com/LFDT-Verii/core",
   "main": "src/index.js",

@@ -1,6 +1,6 @@
 {
   "name": "@verii/image-processing",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "description": "Set of image processing functions used in Verii projects",
   "repository": "https://github.com/LFDT-Verii/core",
   "main": "index.js",
