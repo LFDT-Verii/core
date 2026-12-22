@@ -1,6 +1,6 @@
 {
   "name": "@verii/auth",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "description": "Authorization package",
   "repository": "https://github.com/LFDT-Verii/core",
   "main": "index.js",

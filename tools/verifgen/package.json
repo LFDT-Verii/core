@@ -1,6 +1,6 @@
 {
   "name": "@verii/verifgen",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "description": "A tool for creating verifiable credentials and verifiable presentations.",
   "repository": "https://github.com/LFDT-Verii/core",
   "main": "index.js",

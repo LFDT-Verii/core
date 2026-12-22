@@ -1,6 +1,6 @@
 {
   "name": "@verii/aws-clients",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "description": "Set of aws functions and utils used by Verii projects",
   "repository": "https://github.com/LFDT-Verii/core",
   "main": "index.js",
