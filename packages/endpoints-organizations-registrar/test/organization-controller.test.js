@@ -25,12 +25,9 @@ const {
 } = require('node:test');
 const { expect } = require('expect');
 
+const mockSendError = mock.fn();
 const mockInitSendError = mock.fn(() =>
-  Promise.resolve({
-    sendError: (err) => {
-      console.log(`fake capturing exception: ${err.message}`);
-    },
-  }),
+  Promise.resolve({ sendError: mockSendError }),
 );
 
 mock.module('@verii/error-aggregation', {
@@ -149,11 +146,12 @@ const {
   mongoify,
 } = require('@verii/tests-helpers');
 const { ServiceTypes } = require('@verii/organizations-registry');
-const { ObjectId } = require('mongodb');
+const { Collection, ObjectId } = require('mongodb');
 
 const console = require('console');
 
 const nock = require('./helpers/nock');
+const { mockMonitorList } = require('./helpers/mock-monitor-list');
 const { CheckResults } = require('@verii/vc-checks');
 const buildFastify = require('./helpers/build-fastify');
 const initOrganizationFactory = require('../src/entities/organizations/factories/organizations-factory');
@@ -1077,6 +1075,78 @@ describe('Organization Registrar Test Suite', { timeout: 20000 }, () => {
   });
 
   describe('Organization Soft Delete', () => {
+    const credentialAgentService = {
+      id: '#credentialagent-1',
+      type: ServiceTypes.CredentialAgentOperatorType,
+      serviceEndpoint: 'https://agent.samplevendor.com/acme',
+    };
+
+    const persistOrganizationWithMonitors = async (monitorStatus = 204) => {
+      const services = [
+        credentialAgentService,
+        {
+          id: '#node-1',
+          type: ServiceTypes.NodeOperatorType,
+          serviceEndpoint: 'https://node.samplevendor.com/acme',
+        },
+      ];
+      const authClients = map(
+        ({ id }) => ({
+          type: 'auth0',
+          serviceId: id,
+          clientId: `client-${id}`,
+          clientGrantIds: [`grant-${id}`],
+        }),
+        services,
+      );
+      const organization = await persistOrganization({
+        service: services,
+        activatedServiceIds: [],
+        authClients,
+      });
+      const { id: did } = organization.didDoc;
+      const monitors = [
+        ['1', `${did} : ${credentialAgentService.id}`],
+        ['2', `${did} : #node-1 - liveness`],
+        ['3', `${did} : #node-1 - readiness`],
+        ['4', `${did}.au : ${credentialAgentService.id}`],
+      ].map(([id, name]) => ({
+        id,
+        attributes: { pronounceable_name: `test, ${name}` },
+      }));
+      const monitorNock = mockMonitorList(monitors, services.length)
+        .delete('/api/v2/monitors/1')
+        .reply(monitorStatus)
+        .delete('/api/v2/monitors/2')
+        .reply(204)
+        .delete('/api/v2/monitors/3')
+        .reply(204);
+      return { did, authClients, monitorNock };
+    };
+
+    const getOperatorCleanup = (monitorNock) => ({
+      auth0ClientDeletes: map('arguments', mockAuth0ClientDelete.mock.calls),
+      auth0GrantDeletes: map(
+        'arguments',
+        mockAuth0ClientGrantDelete.mock.calls,
+      ),
+      pendingMonitorMocks: monitorNock.pendingMocks(),
+    });
+
+    const expectOperatorCleanup = (cleanup, authClients) => {
+      expect(cleanup).toEqual({
+        auth0ClientDeletes: map(({ clientId }) => [clientId], authClients),
+        auth0GrantDeletes: map('clientGrantIds', authClients),
+        pendingMonitorMocks: [],
+      });
+    };
+
+    beforeEach(() => {
+      mockAuth0ClientDelete.mock.resetCalls();
+      mockAuth0ClientGrantDelete.mock.resetCalls();
+      mockSendError.mock.resetCalls();
+    });
+
     it('Should 404 trying to delete an organization thats not found', async () => {
       const response = await fastify.injectJson({
         method: 'DELETE',
@@ -1093,16 +1163,9 @@ describe('Organization Registrar Test Suite', { timeout: 20000 }, () => {
     });
 
     it('Should fail to delete an organization with activated services', async () => {
-      const services = [
-        {
-          id: '#credentialagent-1',
-          type: ServiceTypes.CredentialAgentOperatorType,
-          serviceEndpoint: 'https://agent.samplevendor.com/acme',
-        },
-      ];
       const organization = await persistOrganization({
-        service: services,
-        activatedServiceIds: map('id', services),
+        service: [credentialAgentService],
+        activatedServiceIds: [credentialAgentService.id],
       });
       const response = await fastify.injectJson({
         method: 'DELETE',
@@ -1168,8 +1231,77 @@ describe('Organization Registrar Test Suite', { timeout: 20000 }, () => {
         createdAt: expect.any(Date),
         updatedAt: expect.any(Date),
         ids: expect.any(Object),
-        authClients: expect.any(Array),
+        authClients: [],
         signedProfileVcJwt: expect.any(Object),
+      });
+      expect(mockAuth0ClientDelete.mock.callCount()).toEqual(0);
+      expect(mockAuth0ClientGrantDelete.mock.callCount()).toEqual(0);
+    });
+
+    ['success', 'Auth0 failure', 'Better Uptime failure'].forEach(
+      (scenario) => {
+        it(`Should soft delete an organization with deactivated operators (${scenario})`, async () => {
+          const auth0Fails = scenario === 'Auth0 failure';
+          const { did, authClients, monitorNock } =
+            await persistOrganizationWithMonitors(
+              scenario === 'Better Uptime failure' ? 503 : 204,
+            );
+          if (auth0Fails) {
+            mockAuth0ClientDelete.mock.mockImplementationOnce(async () => {
+              throw new Error('Auth0 client deletion failed');
+            });
+          }
+
+          const response = await fastify.injectJson({
+            method: 'DELETE',
+            url: `${baseUrl}/${did}`,
+          });
+
+          expect(response.statusCode).toEqual(204);
+          await expect(getOrganizationFromDb(did)).resolves.toMatchObject({
+            deletedAt: expect.any(Date),
+            authClients: auth0Fails ? [authClients[0]] : [],
+          });
+          expectOperatorCleanup(getOperatorCleanup(monitorNock), authClients);
+          expect(mockSendError.mock.callCount()).toEqual(
+            scenario === 'success' ? 0 : 1,
+          );
+        });
+      },
+    );
+
+    it('Should remove all clients and monitors before a failed authClients write', async (t) => {
+      const { did, authClients, monitorNock } =
+        await persistOrganizationWithMonitors();
+      const { updateOne } = Collection.prototype;
+      let cleanupAtWrite;
+      const mockUpdateOne = t.mock.method(
+        Collection.prototype,
+        'updateOne',
+        function failAuthClientsWrite(filter, update, options) {
+          if (
+            this.collectionName === 'organizations' &&
+            (update.$set?.authClients != null ||
+              update.$pull?.authClients != null)
+          ) {
+            cleanupAtWrite = getOperatorCleanup(monitorNock);
+            mockUpdateOne.mock.restore();
+            return Promise.reject(new Error('Failed to write authClients'));
+          }
+          return updateOne.call(this, filter, update, options);
+        },
+      );
+
+      const response = await fastify.injectJson({
+        method: 'DELETE',
+        url: `${baseUrl}/${did}`,
+      });
+
+      expect(response.statusCode).toEqual(500);
+      expectOperatorCleanup(cleanupAtWrite, authClients);
+      await expect(getOrganizationFromDb(did)).resolves.toMatchObject({
+        deletedAt: expect.any(Date),
+        authClients,
       });
     });
 

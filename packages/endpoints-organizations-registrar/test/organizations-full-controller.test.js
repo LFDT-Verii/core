@@ -189,6 +189,7 @@ const {
 const console = require('console');
 
 const nock = require('./helpers/nock');
+const { mockMonitorList } = require('./helpers/mock-monitor-list');
 const { subDays } = require('date-fns/fp');
 const { ObjectId } = require('mongodb');
 const { NANO_ID_FORMAT } = require('@verii/test-regexes/src/regexes');
@@ -591,7 +592,9 @@ describe('Organizations Full Test Suite', () => {
     mockAddPrimary.mock.resetCalls();
     mockAddOperator.mock.resetCalls();
     mockAuth0ClientCreate.mock.resetCalls();
+    mockAuth0ClientDelete.mock.resetCalls();
     mockAuth0ClientGrantCreate.mock.resetCalls();
+    mockAuth0ClientGrantDelete.mock.resetCalls();
     mockAuth0UserUpdate.mock.resetCalls();
     mockCreateStakesAccount.mock.resetCalls();
     mockCreateStakesAccount.mock.mockImplementation(() =>
@@ -3189,7 +3192,16 @@ describe('Organizations Full Test Suite', () => {
         mockAddPrimary.mock.mockImplementationOnce(async () => {
           throw new Error('Blockchain permissions error');
         });
-        const payload = { profile: orgProfile };
+        const service = {
+          id: '#credentialagent-1',
+          type: ServiceTypes.CredentialAgentOperatorType,
+          serviceEndpoint: 'https://agent.samplevendor.com/acme',
+        };
+        const payload = {
+          profile: orgProfile,
+          serviceEndpoints: [service],
+        };
+        mockMonitorList([]);
         const headers = {
           'x-auto-activate': '1',
           'x-override-oauth-user': JSON.stringify(testWriteOrganizationsUser),
@@ -3212,11 +3224,22 @@ describe('Organizations Full Test Suite', () => {
           });
         expect(failedOrgFromDb).toMatchObject({
           deletedAt: expect.any(Date),
+          authClients: [],
           ids: expect.objectContaining({
             fineractClientId:
               mockCreateFineractClientReturnValue.fineractClientId,
           }),
         });
+        const { client_id: clientId } =
+          await mockAuth0ClientCreate.mock.calls[0].result;
+        const { id: grantId } =
+          await mockAuth0ClientGrantCreate.mock.calls[0].result;
+        expect(map('arguments', mockAuth0ClientDelete.mock.calls)).toEqual([
+          [clientId],
+        ]);
+        expect(map('arguments', mockAuth0ClientGrantDelete.mock.calls)).toEqual(
+          [[grantId]],
+        );
         const did = failedOrgFromDb.didDoc.id;
 
         // the member's group is kept but no longer references the did
@@ -3230,6 +3253,8 @@ describe('Organizations Full Test Suite', () => {
         );
 
         // the same organization can be registered again by the same member
+        setServicePingNock(service.serviceEndpoint);
+        setMonitorEventsNock();
         const retryResponse = await fastify.injectJson({
           method: 'POST',
           url: fullUrl,
