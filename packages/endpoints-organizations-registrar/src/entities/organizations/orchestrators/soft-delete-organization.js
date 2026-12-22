@@ -1,4 +1,4 @@
-const { filter } = require('lodash/fp');
+const { compact, filter, map } = require('lodash/fp');
 const { removeMonitor } = require('../../monitors');
 const {
   NodeServiceCategories,
@@ -38,13 +38,13 @@ const initSoftDeleteOrganization =
       ],
     });
 
-    for (const authClient of authClients ?? []) {
-      // eslint-disable-next-line no-await-in-loop
-      await removeAuthClient(
-        { organization, authClient, removeAuth0Client },
-        context,
-      );
-    }
+    const unremovedAuthClients = await Promise.all(
+      map(
+        (authClient) =>
+          removeAuthClient({ did, authClient, removeAuth0Client }, context),
+        authClients,
+      ),
+    );
 
     const nodeServices = filter(
       ({ type }) => NodeServiceCategories.includes(type),
@@ -56,32 +56,33 @@ const initSoftDeleteOrganization =
       // eslint-disable-next-line no-await-in-loop
       await removeServiceMonitor(did, service.id, context);
     }
+
+    // repos.organizations.update can't find the organization once it is deleted
+    await repos.organizations
+      .collection()
+      .updateOne(
+        { _id: organization._id },
+        { $set: { authClients: compact(unremovedAuthClients) } },
+      );
   };
 
 const removeAuthClient = async (
-  { organization, authClient, removeAuth0Client },
+  { did, authClient, removeAuth0Client },
   context,
 ) => {
-  const { repos, log, sendError } = context;
+  const { log, sendError } = context;
   const { clientId, serviceId } = authClient;
 
   try {
     await removeAuth0Client(authClient);
+    return undefined;
   } catch (error) {
     const message = 'Failed to remove organization Auth0 client';
-    const messageContext = { did: organization.didDoc.id, clientId, serviceId };
+    const messageContext = { did, clientId, serviceId };
     log.error({ err: error, ...messageContext }, message);
     sendError(error, { ...messageContext, message });
-    return;
+    return authClient;
   }
-
-  // repos.organizations.update can't find the organization once it is deleted
-  await repos.organizations
-    .collection()
-    .updateOne(
-      { _id: organization._id },
-      { $pull: { authClients: { clientId } } },
-    );
 };
 
 const removeServiceMonitor = async (did, serviceId, context) => {

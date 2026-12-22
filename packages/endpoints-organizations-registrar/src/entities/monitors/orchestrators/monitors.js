@@ -146,8 +146,10 @@ const synchronizeMonitors = async (context) => {
 const findMonitorByPartialMatch = (monitorsArray, { orgId, serviceId }) =>
   filter(
     (monitor) =>
-      includes(orgId, monitor.attributes.pronounceable_name) &&
-      includes(serviceId, monitor.attributes.pronounceable_name),
+      includes(
+        `${orgId} : ${serviceId}`,
+        monitor.attributes.pronounceable_name,
+      ),
     monitorsArray,
   );
 
