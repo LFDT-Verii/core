@@ -66,15 +66,20 @@ const ListItem = ({
               flexDirection="row"
               key={`${id}-${title}`}
               justifyContent="space-between"
-              sx={{ py: 1, pb: 1.5 }}
+              sx={{ py: 1, pb: 1.5, ...(!email && sx.wrappingHeader) }}
             >
-              <Typography component="div" variant="h4" alignSelf="center">
+              <Typography
+                component="div"
+                variant="h4"
+                alignSelf="center"
+                sx={email ? undefined : sx.wrappingTitle}
+              >
                 {title}
               </Typography>
               <Stack
                 flexDirection="column"
                 alignItems="flex-end"
-                sx={{ height: 'fit-content', mb: -10 }}
+                sx={{ height: 'fit-content', mb: email ? -10 : -2.5 }}
                 key={`${id}-${title}`}
               >
                 {!!status.title && (
@@ -173,6 +178,10 @@ const sx = {
     px: 4,
     py: 3,
   },
+  // The minimum width leaves room for the values beside their 180px names on narrow screens.
+  wrappingHeader: { flexWrap: 'wrap', rowGap: 1, minWidth: '206px' },
+  // A zero basis moves the chip to its own line only when the title's longest word can't fit beside it.
+  wrappingTitle: { flex: '1 1 0' },
   name: {
     textTransform: 'uppercase',
     flexBasis: '180px',

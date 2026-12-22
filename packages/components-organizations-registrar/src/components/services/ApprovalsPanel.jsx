@@ -18,7 +18,7 @@ import { Box, Button, Link, Stack, Typography } from '@mui/material';
 import PropTypes from 'prop-types';
 import { useCreatePath } from 'react-admin';
 import { Link as RouterLink } from 'react-router';
-import { splitServicesByApproval } from '@/utils/organizationServices.js';
+import { formatServiceCount, splitServicesByApproval } from '@/utils/organizationServices.js';
 
 const ApprovalsPanel = ({ organization, isBusy, onApproveAll, onDisapproveAll }) => {
   const createPath = useCreatePath();
@@ -28,7 +28,7 @@ const ApprovalsPanel = ({ organization, isBusy, onApproveAll, onDisapproveAll })
     <Stack component="section" aria-label="Approvals" sx={sx.panel}>
       <Box sx={{ flex: '1 1 260px' }}>
         <Typography variant="h5" component="h2">
-          {`${approved.length} of ${approved.length + notApproved.length} services approved`}
+          {`${approved.length} of ${formatServiceCount(approved.length + notApproved.length)} approved`}
         </Typography>
         <Typography variant="pm" component="p" sx={sx.hint}>
           Only superusers see these controls.

@@ -112,13 +112,13 @@ const allServiceIds = [agent.id, inspector.id, node.id, wallet.id];
 const approveAllDialog = {
   heading: 'Approve 2 services?',
   confirm: 'Approve 2 services',
-  titles: ['Credential Agent Operator', 'Relying Party'],
+  titles: ['Credential Agent Operator #agent-1', 'Relying Party #inspector'],
   copy: ['The organization’s admins get an email when you approve.'],
 };
 const disapproveDialog = {
   heading: 'Disapprove this service?',
   confirm: 'Disapprove',
-  titles: ['Node Operator'],
+  titles: ['Node Operator #node'],
   copy: [
     'It leaves the Network Registry and loses its network permissions.',
     'Nobody is emailed, so tell the organization yourself. You can approve it again later.',
@@ -127,7 +127,7 @@ const disapproveDialog = {
 const disapproveAllDialog = {
   heading: 'Disapprove 2 services?',
   confirm: 'Disapprove 2 services',
-  titles: ['Node Operator', 'App Wallet Provider'],
+  titles: ['Node Operator #node', 'App Wallet Provider #wallet'],
   copy: [
     'Disapproved services leave the Network Registry and lose their network permissions.',
     'Nobody is emailed, so tell the organization yourself. You can approve again later.',

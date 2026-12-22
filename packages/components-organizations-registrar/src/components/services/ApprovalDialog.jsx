@@ -37,7 +37,12 @@ const ApprovalDialog = ({
       <Stack gap={2.5}>
         <Box component="ul" sx={sx.services}>
           {services.map((service) => (
-            <li key={service.id}>{getServiceTitle(service)}</li>
+            <li key={service.id}>
+              {getServiceTitle(service)}{' '}
+              <Box component="span" sx={sx.serviceId}>
+                {service.id}
+              </Box>
+            </li>
           ))}
         </Box>
         {!isApproving && (
@@ -88,6 +93,10 @@ const sx = {
     m: 0,
     pl: 2.75,
     fontWeight: 600,
+  },
+  serviceId: {
+    fontWeight: 400,
+    overflowWrap: 'anywhere',
   },
   buttons: {
     flexDirection: 'row',
