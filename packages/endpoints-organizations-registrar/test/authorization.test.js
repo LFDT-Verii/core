@@ -15,6 +15,7 @@
  *
  */
 
+const { generateKeyPairSync } = require('node:crypto');
 const { after, before, beforeEach, describe, it, mock } = require('node:test');
 const { expect } = require('expect');
 
@@ -40,12 +41,18 @@ const {
   testReadIAMUser,
   testReadOrganizationsUser,
   testRegistrarSuperUser,
+  testRegistrarUser,
   testWriteOrganizationsUser,
   mongoify,
+  errorResponseMatcher,
 } = require('@verii/tests-helpers');
+const { createServer } = require('@verii/server-provider');
+const { jwtSign } = require('@verii/jwt');
 
 const console = require('console');
 const { nanoid } = require('nanoid');
+const nock = require('./helpers/nock');
+const { initServer } = require('../src/init-server');
 const initGroupsFactory = require('../src/entities/groups/factories/groups-factory');
 const buildFastify = require('./helpers/build-fastify');
 const groupsRepoPlugin = require('../src/entities/groups/repo');
@@ -1025,4 +1032,86 @@ describe('Authorization Test suite', () => {
       );
     });
   });
+});
+
+// The app from buildFastify() stubs verifyAccessToken without checking scopes.
+describe('superuser organization routes with real access tokens', () => {
+  const { privateKey, publicKey } = generateKeyPairSync('rsa', {
+    modulusLength: 2048,
+  });
+  let config;
+  let server;
+
+  before(async () => {
+    config = {
+      ...buildFastify.buildConfig(),
+      isTest: false,
+      vnfClientId: 'client-id',
+      vnfClientSecret: 'client-secret',
+    };
+    nock(`https://${config.auth0Domain}`)
+      .get('/.well-known/jwks.json')
+      .reply(200, {
+        keys: [
+          {
+            ...publicKey.export({ format: 'jwk' }),
+            kid: 'test-key',
+            alg: 'RS256',
+            use: 'sig',
+          },
+        ],
+      });
+    server = initServer(createServer(config));
+    await server.ready();
+  });
+
+  after(async () => {
+    await server.close();
+  });
+
+  const injectAs = async ({ sub, scope }, request) =>
+    server.inject({
+      ...request,
+      headers: {
+        authorization: `Bearer ${await jwtSign(
+          { scope },
+          privateKey.export({ format: 'jwk' }),
+          {
+            alg: 'RS256',
+            kid: 'test-key',
+            issuer: `https://${config.auth0Domain}/`,
+            audience: config.registrarApiAudience,
+            subject: sub,
+          },
+        )}`,
+      },
+    });
+
+  const payload = { serviceIds: ['#service-1'] };
+  const orgUrl = '/api/v0.6/organizations/did:test:unknown';
+  for (const request of [
+    { method: 'POST', url: `${orgUrl}/activate-services`, payload },
+    { method: 'POST', url: `${orgUrl}/deactivate-services`, payload },
+    { method: 'DELETE', url: orgUrl },
+  ]) {
+    it(`should allow ${request.method} ${request.url} only with the admin:organizations scope`, async () => {
+      const forbidden = await injectAs(testRegistrarUser, request);
+      const allowed = await injectAs(testRegistrarSuperUser, request);
+
+      expect(forbidden.statusCode).toEqual(403);
+      expect(forbidden.json()).toEqual(
+        errorResponseMatcher({
+          error: 'Forbidden',
+          errorCode: 'missing_error_code',
+          message: UserErrorMessages.MISSING_REQUIRED_SCOPES_TEMPLATE({
+            requiredScopes: [RegistrarScopes.AdminOrganizations],
+          }),
+          statusCode: 403,
+        }),
+      );
+      expect(allowed.json()).toMatchObject({
+        errorCode: 'organization_not_found',
+      });
+    });
+  }
 });
