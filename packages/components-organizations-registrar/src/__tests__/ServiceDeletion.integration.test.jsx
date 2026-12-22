@@ -4,14 +4,13 @@ import * as matchers from '@testing-library/jest-dom/matchers';
 import { screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { CustomRoutes } from 'react-admin';
-import { Route } from 'react-router';
-import ServicesList from '@/pages/services/ServicesList.jsx';
 import {
   buildOrganization,
   createRegistrarDataProvider,
   mockRegistrarFetch,
   registrarApi,
   renderRegistrarApp,
+  servicesRoute,
   userId,
 } from '@/test/registrarAppTestHelpers.jsx';
 
@@ -22,7 +21,6 @@ const organization = buildOrganization('wattle', 'Wattle Training', {
   services: [{ id: serviceId, type: 'Issuer', serviceEndpoint: 'https://issuer.example' }],
 });
 const deleteServicePath = `/organizations/${organization.id}/services/issuer-1`;
-const UnusedServiceForm = () => null;
 
 it('deletes the selected service after confirmation', async ({ mock }) => {
   const deleteService = mock.fn(() => new Response(null, { status: 204 }));
@@ -38,16 +36,7 @@ it('deletes the selected service after confirmation', async ({ mock }) => {
   renderRegistrarApp({
     initialPath: '/services',
     selectedOrganization: organization.id,
-    children: (
-      <CustomRoutes>
-        <Route
-          path="/services"
-          element={
-            <ServicesList EditComponent={UnusedServiceForm} CreateComponent={UnusedServiceForm} />
-          }
-        />
-      </CustomRoutes>
-    ),
+    children: <CustomRoutes>{servicesRoute}</CustomRoutes>,
   });
   const user = userEvent.setup();
 

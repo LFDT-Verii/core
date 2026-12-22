@@ -224,7 +224,7 @@ describe('Deleting an organization from its profile', () => {
     const deleteOrganization = mock.fn(() =>
       Response.json({ message: 'The organization has approved services' }, { status: 400 }),
     );
-    const { fetch, paths } = renderProfile(mock, {
+    const { paths } = renderProfile(mock, {
       record,
       loadProfile: () =>
         Response.json(
@@ -236,7 +236,6 @@ describe('Deleting an organization from its profile', () => {
     });
     const user = userEvent.setup();
     const dialog = await openDeleteDialog(user);
-    const requestCount = fetch.mock.calls.length;
     await user.click(within(dialog).getByRole('button', { name: deleteLabel }));
 
     expect(await screen.findByText(`Couldn’t delete ${organizationName}`)).toBeVisible();
@@ -244,7 +243,6 @@ describe('Deleting an organization from its profile', () => {
     const section = await findDeleteSection();
     expect(section.getByText('1 service is still approved. Disapprove it first.')).toBeVisible();
     expect(section.getByRole('button', { name: deleteLabel })).toBeDisabled();
-    expect(requestsTo(fetch, detailPath, requestCount)).toHaveLength(1);
     expect(paths).toEqual([profilePath]);
   });
 

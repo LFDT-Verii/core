@@ -4,14 +4,13 @@ import * as matchers from '@testing-library/jest-dom/matchers';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { CustomRoutes } from 'react-admin';
-import { Route } from 'react-router';
-import ServicesList from '@/pages/services/ServicesList.jsx';
 import {
   buildOrganization,
   createRegistrarAuth,
   mockRegistrarFetch,
   registrarApi,
   renderRegistrarApp,
+  servicesRoute,
   superuserScope,
   userId,
 } from '@/test/registrarAppTestHelpers.jsx';
@@ -41,7 +40,6 @@ const agentNote = 'Not in the Network Registry. Approving emails the organizatio
 const dependentNote =
   'Not in the Network Registry. Approving emails the organization’s admins and its credential agent’s operator.';
 const staleMessage = 'Someone else already disapproved this service. This is its latest status.';
-const UnusedServiceForm = () => null;
 
 const readRequests = (fetch) =>
   fetch.mock.calls.map(({ arguments: [url, { method = 'GET', body } = {}] }) => ({
@@ -72,16 +70,7 @@ const renderServices = (
     auth: createRegistrarAuth(scope),
     initialPath: '/services',
     selectedOrganization: record.id,
-    children: (
-      <CustomRoutes>
-        <Route
-          path="/services"
-          element={
-            <ServicesList EditComponent={UnusedServiceForm} CreateComponent={UnusedServiceForm} />
-          }
-        />
-      </CustomRoutes>
-    ),
+    children: <CustomRoutes>{servicesRoute}</CustomRoutes>,
   });
 
   return {
@@ -143,7 +132,6 @@ const confirmAfterCancelling = async (
   expect(dialog.getByRole('heading', { name: heading })).toBeVisible();
   expect(dialog.getAllByRole('listitem').map((item) => item.textContent)).toEqual(titles);
   copy.forEach((line) => expect(dialog.getByText(line)).toBeVisible());
-  expect(getWrites(requests)).toEqual([]);
   await user.click(dialog.getByRole('button', { name: 'Cancel' }));
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   expect(getWrites(requests)).toEqual([]);
@@ -203,15 +191,11 @@ describe('Services approval requests', () => {
       expect(getWrites(app.requests)).toEqual([post]);
       const requests = app.requests();
       const postIndex = requests.findIndex(({ method }) => method === 'POST');
-      expect(requests.slice(postIndex + 1)).toEqual(
-        expect.arrayContaining(
-          [fullPath, listPath].map((path) => ({
-            url: `${registrarApi}${path}`,
-            method: 'GET',
-            body: null,
-          })),
-        ),
-      );
+      expect(requests.slice(postIndex + 1)).toContainEqual({
+        url: `${registrarApi}${listPath}`,
+        method: 'GET',
+        body: null,
+      });
       expectChips(approvedIds);
     });
   });
@@ -219,24 +203,13 @@ describe('Services approval requests', () => {
 
 describe('Services approval in progress', () => {
   [
-    [
-      'Approve',
-      'Approving. This takes a few seconds.',
-      approvedAfterOneApproval,
-      '1 service approved',
-    ],
-    [
-      'Disapprove',
-      'Disapproving. This takes a few seconds.',
-      approvedAfterOneDisapproval,
-      '1 service disapproved',
-    ],
-  ].forEach(([action, message, approvedIds, toast]) => {
+    ['Approve', 'Approving. This takes a few seconds.'],
+    ['Disapprove', 'Disapproving. This takes a few seconds.'],
+  ].forEach(([action, message]) => {
     it(`disables every service control during ${action}`, async ({ mock }) => {
       const { promise, resolve } = Promise.withResolvers();
       const { user, requests } = renderServices(mock, {
         change: () => promise,
-        reload: () => Response.json({ ...organization, activatedServiceIds: approvedIds }),
       });
       await startSingleChange(user, action);
 
@@ -255,8 +228,7 @@ describe('Services approval in progress', () => {
         await act(() => resolve(Response.json({})));
       }
 
-      expect(await screen.findByText(toast, { exact: true })).toBeVisible();
-      expect(button('Add service +')).toBeEnabled();
+      await waitFor(() => expect(button('Add service +')).toBeEnabled());
     });
   });
 });

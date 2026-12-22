@@ -1,8 +1,10 @@
 import { render } from '@testing-library/react';
 import { QueryClient } from '@tanstack/react-query';
 import { Admin, memoryStore, TestMemoryRouter } from 'react-admin';
+import { Route } from 'react-router';
 import Dashboard from '@/components/Dashboard.jsx';
 import MainLayout from '@/layouts/MainLayout.jsx';
+import ServicesList from '@/pages/services/ServicesList.jsx';
 import theme from '@/theme/theme.js';
 import { AuthContext } from '@/utils/auth/AuthContext.js';
 import { buildToken } from '@/utils/auth/__tests__/TestAuthProvider.jsx';
@@ -41,6 +43,15 @@ export const mockRegistrarFetch = (mock, routes = {}) =>
     }
     throw new Error(`Unexpected request: ${method} ${url}`);
   });
+
+const UnusedServiceForm = () => null;
+
+export const servicesRoute = (
+  <Route
+    path="/services"
+    element={<ServicesList EditComponent={UnusedServiceForm} CreateComponent={UnusedServiceForm} />}
+  />
+);
 
 export const renderRegistrarApp = ({
   auth = createRegistrarAuth(),

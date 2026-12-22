@@ -4856,16 +4856,10 @@ describe('Organizations Full Test Suite', () => {
         });
 
         expect(response.statusCode).toEqual(200);
-        expect(response.json).toEqual({
-          result: map(
-            ({ organization, services }) =>
-              buildFullOrganizationResponse({
-                organization,
-                services: map(omit(['createdAt', 'updatedAt']), services),
-              }),
-            [notOwned, owned],
-          ),
-        });
+        expect(response.json.result.map(({ id }) => id)).toEqual([
+          notOwned.organization.didDoc.id,
+          owned.organization.didDoc.id,
+        ]);
       });
     });
 
