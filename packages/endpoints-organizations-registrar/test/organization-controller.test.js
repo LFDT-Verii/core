@@ -25,12 +25,11 @@ const {
 } = require('node:test');
 const { expect } = require('expect');
 
+const mockSendError = mock.fn((err) => {
+  console.log(`fake capturing exception: ${err.message}`);
+});
 const mockInitSendError = mock.fn(() =>
-  Promise.resolve({
-    sendError: (err) => {
-      console.log(`fake capturing exception: ${err.message}`);
-    },
-  }),
+  Promise.resolve({ sendError: mockSendError }),
 );
 
 mock.module('@verii/error-aggregation', {
@@ -154,6 +153,7 @@ const { ObjectId } = require('mongodb');
 const console = require('console');
 
 const nock = require('./helpers/nock');
+const { mockMonitorList } = require('./helpers/mock-monitor-list');
 const { CheckResults } = require('@verii/vc-checks');
 const buildFastify = require('./helpers/build-fastify');
 const initOrganizationFactory = require('../src/entities/organizations/factories/organizations-factory');
@@ -1077,6 +1077,12 @@ describe('Organization Registrar Test Suite', { timeout: 20000 }, () => {
   });
 
   describe('Organization Soft Delete', () => {
+    beforeEach(() => {
+      mockAuth0ClientDelete.mock.resetCalls();
+      mockAuth0ClientGrantDelete.mock.resetCalls();
+      mockSendError.mock.resetCalls();
+    });
+
     it('Should 404 trying to delete an organization thats not found', async () => {
       const response = await fastify.injectJson({
         method: 'DELETE',
@@ -1168,10 +1174,92 @@ describe('Organization Registrar Test Suite', { timeout: 20000 }, () => {
         createdAt: expect.any(Date),
         updatedAt: expect.any(Date),
         ids: expect.any(Object),
-        authClients: expect.any(Array),
+        authClients: [],
         signedProfileVcJwt: expect.any(Object),
       });
+      expect(mockAuth0ClientDelete.mock.callCount()).toEqual(0);
+      expect(mockAuth0ClientGrantDelete.mock.callCount()).toEqual(0);
     });
+
+    ['success', 'Auth0 failure', 'Better Uptime failure'].forEach(
+      (scenario) => {
+        it(`Should soft delete an organization with deactivated operators (${scenario})`, async () => {
+          const auth0Fails = scenario === 'Auth0 failure';
+          const monitoringFails = scenario === 'Better Uptime failure';
+          const services = [
+            {
+              id: '#credentialagent-1',
+              type: ServiceTypes.CredentialAgentOperatorType,
+              serviceEndpoint: 'https://agent.samplevendor.com/acme',
+            },
+            {
+              id: '#node-1',
+              type: ServiceTypes.NodeOperatorType,
+              serviceEndpoint: 'https://node.samplevendor.com/acme',
+            },
+          ];
+          const authClients = map(
+            ({ id }) => ({
+              type: 'auth0',
+              serviceId: id,
+              clientId: `client-${id}`,
+              clientGrantIds: [`grant-${id}`],
+            }),
+            services,
+          );
+          const organization = await persistOrganization({
+            service: services,
+            activatedServiceIds: [],
+            authClients,
+          });
+          const { id: did } = organization.didDoc;
+          const monitors = map(
+            ([id, name]) => ({
+              id,
+              attributes: { pronounceable_name: `test, ${did} : ${name}` },
+            }),
+            [
+              ['1', '#credentialagent-1'],
+              ['2', '#node-1 - liveness'],
+              ['3', '#node-1 - readiness'],
+            ],
+          );
+          const monitorNock = mockMonitorList(monitors, services.length)
+            .delete('/api/v2/monitors/1')
+            .reply(monitoringFails ? 503 : 204)
+            .delete('/api/v2/monitors/2')
+            .reply(204)
+            .delete('/api/v2/monitors/3')
+            .reply(204);
+          if (auth0Fails) {
+            mockAuth0ClientDelete.mock.mockImplementationOnce(async () => {
+              throw new Error('Auth0 client deletion failed');
+            });
+          }
+
+          const response = await fastify.injectJson({
+            method: 'DELETE',
+            url: `${baseUrl}/${did}`,
+          });
+
+          expect(response.statusCode).toEqual(204);
+          await expect(getOrganizationFromDb(did)).resolves.toMatchObject({
+            deletedAt: expect.any(Date),
+            authClients: auth0Fails ? [authClients[0]] : [],
+          });
+          expect(map('arguments', mockAuth0ClientDelete.mock.calls)).toEqual(
+            map(({ clientId }) => [clientId], authClients),
+          );
+          expect(
+            map('arguments', mockAuth0ClientGrantDelete.mock.calls),
+          ).toEqual(map('clientGrantIds', authClients));
+          expect(monitorNock.pendingMocks()).toEqual([]);
+          expect(mockSendError.mock.callCount()).toEqual(
+            scenario === 'success' ? 0 : 1,
+          );
+        });
+      },
+    );
 
     it('Should soft delete an organization with registrar client admin role', async () => {
       const organization = await persistOrganization();
