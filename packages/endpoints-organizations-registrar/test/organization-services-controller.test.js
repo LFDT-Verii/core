@@ -4964,6 +4964,10 @@ describe('Organization Services Test Suite', () => {
           ],
         });
 
+        const storedOrganization = await getOrganizationFromDb(
+          organization.didDoc.id,
+        );
+
         const response = await fastify.injectJson({
           method: 'post',
           url: `${baseUrl}/${organization.didDoc.id}/deactivate-services`,
@@ -4984,6 +4988,9 @@ describe('Organization Services Test Suite', () => {
             message: `Service #credentialagent-3 was not found in activated services of the organization ${organization.didDoc.id}`,
             statusCode: 400,
           }),
+        );
+        expect(await getOrganizationFromDb(organization.didDoc.id)).toEqual(
+          storedOrganization,
         );
       });
 
