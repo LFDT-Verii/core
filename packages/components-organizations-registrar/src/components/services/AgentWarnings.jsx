@@ -19,9 +19,11 @@ import PropTypes from 'prop-types';
 import { isCredentialAgent, splitServicesByApproval } from '@/utils/organizationServices.js';
 
 const AgentWarnings = ({ services, organization, organizations = [] }) => {
+  // Services may reference an agent by any of its organization's DIDs.
+  const dids = [organization.didDoc.id, ...(organization.didDoc.alsoKnownAs ?? [])];
   const agentUrls = services
     .filter(isCredentialAgent)
-    .map((agent) => `${organization.id}${agent.id}`);
+    .flatMap((agent) => dids.map((did) => `${did}${agent.id}`));
   const isUsingAgent = ({ serviceEndpoint }) => agentUrls.includes(serviceEndpoint);
 
   const dependentOrganizations = organizations.filter(
