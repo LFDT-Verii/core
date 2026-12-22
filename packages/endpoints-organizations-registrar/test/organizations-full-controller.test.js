@@ -174,6 +174,7 @@ const {
 const {
   generateOrganizationKeyMatcher,
   testRegistrarSuperUser,
+  DEFAULT_GROUP_ID,
   testReadOrganizationsUser,
   testWriteOrganizationsUser,
   testNoGroupRegistrarUser,
@@ -4828,6 +4829,42 @@ describe('Organizations Full Test Suite', () => {
               services: servicesByOrg[orgs[0].didDoc.id],
             }),
           ],
+        });
+      });
+      it('Should return every organization that is not deleted, newest first, to a superuser with a group', async () => {
+        await clearDb();
+        const owned = await persistIndexedOrganizationWithIssuerService(0);
+        const deleted = await persistOrganization();
+        const notOwned = await persistIndexedOrganizationWithIssuerService(1);
+        await persistGroup({ organization: owned.organization });
+        const headers = {
+          'x-override-oauth-user': JSON.stringify({
+            ...testRegistrarSuperUser,
+            [VNF_GROUP_ID_CLAIM]: DEFAULT_GROUP_ID,
+          }),
+        };
+        await fastify.injectJson({
+          method: 'DELETE',
+          url: `/api/v0.6/organizations/${deleted.didDoc.id}`,
+          headers,
+        });
+
+        const response = await fastify.injectJson({
+          method: 'GET',
+          url: `${fullUrl}?page.size=1000`,
+          headers,
+        });
+
+        expect(response.statusCode).toEqual(200);
+        expect(response.json).toEqual({
+          result: map(
+            ({ organization, services }) =>
+              buildFullOrganizationResponse({
+                organization,
+                services: map(omit(['createdAt', 'updatedAt']), services),
+              }),
+            [notOwned, owned],
+          ),
         });
       });
     });
