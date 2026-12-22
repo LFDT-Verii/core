@@ -496,7 +496,7 @@ importers:
         version: 15.8.1
       ra-data-local-storage:
         specifier: ^5.15.5
-        version: 5.15.9(ra-core@5.15.9(@tanstack/react-query@5.108.9(@types/react@19.3.0)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react-hook-form@7.94.0(@types/react@19.3.0)(react@18.3.1))(react-router-dom@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-router@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1))
+        version: 5.15.9(ra-core@5.15.9(@tanstack/react-query@5.108.9(@types/react@19.3.0)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react-hook-form@7.94.0(@types/react@19.3.0)(react@18.3.1))(react-router-dom@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1))
       react:
         specifier: ^18.3.1
         version: 18.3.1
@@ -583,8 +583,8 @@ importers:
         specifier: 5.15.5
         version: 5.15.5(@mui/system@7.3.11(@emotion/react@11.14.0(@types/react@19.3.0)(react@18.3.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@18.3.1))(@types/react@19.3.0)(react@18.3.1))(@types/react@19.3.0)(react@18.3.1))(@mui/utils@7.3.11(@types/react@19.3.0)(react@18.3.1))(@types/react@19.3.0)(csstype@3.2.4)(react-dom@18.3.1(react@18.3.1))(react-is@19.3.1)(react@18.3.1)
       react-router:
-        specifier: 7.18.5
-        version: 7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        specifier: 8.5.5
+        version: 8.5.5(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       vite:
         specifier: 8.3.8
         version: 8.3.8(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
@@ -2710,10 +2710,10 @@ importers:
         version: 15.8.1
       ra-core:
         specifier: ^5.15.5
-        version: 5.15.9(@tanstack/react-query@5.108.9(@types/react@19.3.0)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react-hook-form@7.94.0(@types/react@19.3.0)(react@18.3.1))(react-router-dom@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-router@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)
+        version: 5.15.9(@tanstack/react-query@5.108.9(@types/react@19.3.0)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react-hook-form@7.94.0(@types/react@19.3.0)(react@18.3.1))(react-router-dom@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)
       ra-data-local-storage:
         specifier: ^5.15.5
-        version: 5.15.9(ra-core@5.15.9(@tanstack/react-query@5.108.9(@types/react@19.3.0)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react-hook-form@7.94.0(@types/react@19.3.0)(react@18.3.1))(react-router-dom@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-router@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1))
+        version: 5.15.9(ra-core@5.15.9(@tanstack/react-query@5.108.9(@types/react@19.3.0)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react-hook-form@7.94.0(@types/react@19.3.0)(react@18.3.1))(react-router-dom@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1))
       react:
         specifier: ^18.3.1
         version: 18.3.1
@@ -2727,8 +2727,8 @@ importers:
         specifier: ^7.91.0
         version: 7.94.0(@types/react@19.3.0)(react@18.3.1)
       react-router:
-        specifier: 7.18.5
-        version: 7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        specifier: 8.5.5
+        version: 8.5.5(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       react-router-dom:
         specifier: 7.18.5
         version: 7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -6291,6 +6291,9 @@ packages:
   '@react-pdf/types@2.15.0':
     resolution: {integrity: sha512-eRgw5UdExeTDC6bdIIdUYPD2mrV8oQAbQmG6JA5ejndOX/lf7iIxjSKNTkc/ozP3v1r9UgOHUm8Jd5rkuwwYqw==}
 
+  '@remix-run/route-pattern@0.22.1':
+    resolution: {integrity: sha512-czdGJWh09Lapvcqt7Vb09KlrU2PhRJ8xQaI+AItTuD9aDJ5MAgxnS38lnys6Ll+6RJEqPiaUqTwIQhVLwFvv+w==}
+
   '@rolldown/binding-android-arm-eabi@1.2.19':
     resolution: {integrity: sha512-e+Ebe0WT+9tbXmNKPIiC8YrWAHYwug3m6i4p3rZGGulfZri1jtI4HslT+OZnFf/OIHowWF71DTlHwXBP2SiA7A==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -7708,6 +7711,9 @@ packages:
 
   convert-source-map@2.0.0:
     resolution: {integrity: sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg==}
+
+  cookie-es@3.1.1:
+    resolution: {integrity: sha512-UaXxwISYJPTr9hwQxMFYZ7kNhSXboMXP+Z3TRX6f1/NyaGPfuNUZOWP1pUEb75B2HjfklIYLVRfWiFZJyC6Npg==}
 
   cookie@0.4.2:
     resolution: {integrity: sha512-aSWTXFzaKWkvHO1Ny/s+ePFpvKsPnjc551iI41v3ny/ow6tBG5Vd+FuqGNhh1LxOmVzOlGUriIlOaokOvhaStA==}
@@ -10195,6 +10201,22 @@ packages:
       react: '>=18'
       react-dom: '>=18'
     peerDependenciesMeta:
+      react-dom:
+        optional: true
+
+  react-router@8.5.5:
+    resolution: {integrity: sha512-32uuYM/Yc647w2J5x/nbT+WNZbdoqGdUegH0Pg51nXEGdrt5VppHQzQ1V4cACcFMpdf00ohQw16eCGZwpJvATg==}
+    engines: {node: '>=22.22.0'}
+    peerDependencies:
+      '@types/react': '>=19.2.0'
+      '@types/react-dom': '>=19.2.0'
+      react: '>=19.2.7'
+      react-dom: '>=19.2.7'
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      '@types/react-dom':
+        optional: true
       react-dom:
         optional: true
 
@@ -13957,6 +13979,8 @@ snapshots:
       '@react-pdf/primitives': 4.4.0
       '@react-pdf/stylesheet': 6.3.4
 
+  '@remix-run/route-pattern@0.22.1': {}
+
   '@rolldown/binding-android-arm-eabi@1.2.19':
     optional: true
 
@@ -15383,6 +15407,8 @@ snapshots:
   convert-source-map@1.9.0: {}
 
   convert-source-map@2.0.0: {}
+
+  cookie-es@3.1.1: {}
 
   cookie@0.4.2: {}
 
@@ -18279,16 +18305,33 @@ snapshots:
       react-router: 7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       react-router-dom: 7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
 
-  ra-data-fakerest@5.15.9(ra-core@5.15.9(@tanstack/react-query@5.108.9(@types/react@19.3.0)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react-hook-form@7.94.0(@types/react@19.3.0)(react@18.3.1))(react-router-dom@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-router@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)):
+  ra-core@5.15.9(@tanstack/react-query@5.108.9(@types/react@19.3.0)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react-hook-form@7.94.0(@types/react@19.3.0)(react@18.3.1))(react-router-dom@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1):
+    dependencies:
+      '@marmelab/query-string': 7.1.4
+      '@tanstack/react-query': 5.108.9(@types/react@19.3.0)(react@18.3.1)
+      date-fns: 3.6.0
+      eventemitter3: 5.0.4
+      inflection: 3.0.2
+      jsonexport: 3.2.0
+      lodash: 4.18.1
+      react: 18.3.1
+      react-dom: 18.3.1(react@18.3.1)
+      react-error-boundary: 4.1.2(react@18.3.1)
+      react-hook-form: 7.94.0(@types/react@19.3.0)(react@18.3.1)
+      react-is: 19.3.1
+      react-router: 8.5.5(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      react-router-dom: 7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+
+  ra-data-fakerest@5.15.9(ra-core@5.15.9(@tanstack/react-query@5.108.9(@types/react@19.3.0)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react-hook-form@7.94.0(@types/react@19.3.0)(react@18.3.1))(react-router-dom@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)):
     dependencies:
       fakerest: 4.2.1
-      ra-core: 5.15.9(@tanstack/react-query@5.108.9(@types/react@19.3.0)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react-hook-form@7.94.0(@types/react@19.3.0)(react@18.3.1))(react-router-dom@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-router@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)
+      ra-core: 5.15.9(@tanstack/react-query@5.108.9(@types/react@19.3.0)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react-hook-form@7.94.0(@types/react@19.3.0)(react@18.3.1))(react-router-dom@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)
 
-  ra-data-local-storage@5.15.9(ra-core@5.15.9(@tanstack/react-query@5.108.9(@types/react@19.3.0)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react-hook-form@7.94.0(@types/react@19.3.0)(react@18.3.1))(react-router-dom@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-router@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)):
+  ra-data-local-storage@5.15.9(ra-core@5.15.9(@tanstack/react-query@5.108.9(@types/react@19.3.0)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react-hook-form@7.94.0(@types/react@19.3.0)(react@18.3.1))(react-router-dom@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)):
     dependencies:
       lodash: 4.18.1
-      ra-core: 5.15.9(@tanstack/react-query@5.108.9(@types/react@19.3.0)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react-hook-form@7.94.0(@types/react@19.3.0)(react@18.3.1))(react-router-dom@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-router@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)
-      ra-data-fakerest: 5.15.9(ra-core@5.15.9(@tanstack/react-query@5.108.9(@types/react@19.3.0)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react-hook-form@7.94.0(@types/react@19.3.0)(react@18.3.1))(react-router-dom@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-router@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1))
+      ra-core: 5.15.9(@tanstack/react-query@5.108.9(@types/react@19.3.0)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react-hook-form@7.94.0(@types/react@19.3.0)(react@18.3.1))(react-router-dom@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)
+      ra-data-fakerest: 5.15.9(ra-core@5.15.9(@tanstack/react-query@5.108.9(@types/react@19.3.0)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react-hook-form@7.94.0(@types/react@19.3.0)(react@18.3.1))(react-router-dom@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1))
 
   ra-i18n-polyglot@5.15.9(@tanstack/react-query@5.108.9(@types/react@19.3.0)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react-hook-form@7.94.0(@types/react@19.3.0)(react@18.3.1))(react-router-dom@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-router@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1):
     dependencies:
@@ -18313,7 +18356,7 @@ snapshots:
       - react-router
       - react-router-dom
 
-  ra-ui-materialui@5.15.9(046ab2c9665de67fd0e563c836414fca):
+  ra-ui-materialui@5.15.9(d86f11be383c359d84efe4610ffd55ca):
     dependencies:
       '@marmelab/query-string': 7.1.4
       '@mui/icons-material': 7.3.11(@mui/material@7.3.11(@emotion/react@11.14.0(@types/react@19.3.0)(react@18.3.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@18.3.1))(@types/react@19.3.0)(react@18.3.1))(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@types/react@19.3.0)(react@18.3.1)
@@ -18330,7 +18373,7 @@ snapshots:
       inflection: 3.0.2
       jsonexport: 3.2.0
       lodash: 4.18.1
-      ra-core: 5.15.9(@tanstack/react-query@5.108.9(@types/react@19.3.0)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react-hook-form@7.94.0(@types/react@19.3.0)(react@18.3.1))(react-router-dom@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-router@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)
+      ra-core: 5.15.9(@tanstack/react-query@5.108.9(@types/react@19.3.0)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react-hook-form@7.94.0(@types/react@19.3.0)(react@18.3.1))(react-router-dom@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
       react-dropzone: 14.4.1(react@18.3.1)
@@ -18363,7 +18406,7 @@ snapshots:
       ra-core: 5.15.9(@tanstack/react-query@5.108.9(@types/react@19.3.0)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react-hook-form@7.94.0(@types/react@19.3.0)(react@18.3.1))(react-router-dom@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-router@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)
       ra-i18n-polyglot: 5.15.9(@tanstack/react-query@5.108.9(@types/react@19.3.0)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react-hook-form@7.94.0(@types/react@19.3.0)(react@18.3.1))(react-router-dom@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-router@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)
       ra-language-english: 5.15.9(@tanstack/react-query@5.108.9(@types/react@19.3.0)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react-hook-form@7.94.0(@types/react@19.3.0)(react@18.3.1))(react-router-dom@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-router@7.18.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)
-      ra-ui-materialui: 5.15.9(046ab2c9665de67fd0e563c836414fca)
+      ra-ui-materialui: 5.15.9(d86f11be383c359d84efe4610ffd55ca)
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
       react-hook-form: 7.94.0(@types/react@19.3.0)(react@18.3.1)
@@ -18427,6 +18470,16 @@ snapshots:
       react: 18.3.1
       set-cookie-parser: 2.7.3
     optionalDependencies:
+      react-dom: 18.3.1(react@18.3.1)
+
+  react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1):
+    dependencies:
+      '@remix-run/route-pattern': 0.22.1
+      cookie-es: 3.1.1
+      react: 18.3.1
+    optionalDependencies:
+      '@types/react': 19.3.0
+      '@types/react-dom': 19.3.0(@types/react@19.3.0)
       react-dom: 18.3.1(react@18.3.1)
 
   react-transition-group@4.4.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1):
