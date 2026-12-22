@@ -70,8 +70,7 @@ const styles = {
 ServicesDelete.propTypes = {
   onClose: PropTypes.func,
   onConfirm: PropTypes.func,
-  // eslint-disable-next-line react/forbid-prop-types
-  selectedService: PropTypes.object,
+  selectedService: PropTypes.string,
   isLoading: PropTypes.bool,
 };
 
