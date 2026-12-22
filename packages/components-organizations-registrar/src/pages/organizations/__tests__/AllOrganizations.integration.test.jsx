@@ -10,6 +10,7 @@ import {
   buildOrganization,
   createRegistrarAuth,
   mockRegistrarFetch,
+  organizationListResponse,
   registrarApi,
   renderRegistrarApp,
   servicesRoute,
@@ -66,10 +67,10 @@ const pagedOrganizations = [
 const HomePage = () => <h1>Registrar home</h1>;
 
 const renderOrganizations = (mock, organizations, { scope = superuserScope, routes } = {}) => {
-  const groupId = organizations[0].id;
+  const groupId = organizations[0]?.id;
   const fetch = mockRegistrarFetch(mock, {
     [`GET /api/users/${userId}`]: () => Response.json({ id: userId, groupId }),
-    'GET /api/organizations/full': () => Response.json({ result: organizations }),
+    'GET /api/organizations/full': () => organizationListResponse(organizations),
     ...routes,
   });
   const paths = renderRegistrarApp({
@@ -80,6 +81,7 @@ const renderOrganizations = (mock, organizations, { scope = superuserScope, rout
     children: (
       <CustomRoutes>
         <Route path="/all-organizations" element={<AllOrganizations />} />
+        <Route path="/organizations/create" element={<h1>Create organization</h1>} />
         {servicesRoute}
       </CustomRoutes>
     ),
@@ -181,6 +183,19 @@ it('requests up to 1000 organizations from the registrar', async ({ mock }) => {
   const { fetch } = renderOrganizations(mock, [noneApproved]);
   expect(await screen.findByRole('table')).toBeVisible();
   expectRequest(fetch, '/organizations/full', '?page.size=1000');
+});
+
+it('offers to add an organization when the registry is empty', async ({ mock }) => {
+  const { paths } = renderOrganizations(mock, []);
+  const user = userEvent.setup();
+
+  expect(await screen.findByText('There are no organizations yet.')).toBeVisible();
+  expect(screen.queryByRole('group', { name: 'Filter organizations' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+
+  await user.click(screen.getByRole('button', { name: 'Add organization' }));
+  expect(await screen.findByRole('heading', { name: 'Create organization' })).toBeVisible();
+  expect(paths.at(-1)).toEqual('/organizations/create');
 });
 
 it('returns a user without the superuser scope to the home page', async ({ mock }) => {

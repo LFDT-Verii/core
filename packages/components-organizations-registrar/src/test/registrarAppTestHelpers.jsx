@@ -31,6 +31,8 @@ export const createRegistrarAuth = (scope = 'read:organizations') => ({
 export const createRegistrarDataProvider = (auth = createRegistrarAuth()) =>
   remoteDataProvider({ registrarApi }, auth);
 
+export const organizationListResponse = (organizations) => Response.json({ result: organizations });
+
 export const mockRegistrarFetch = (mock, routes = {}) =>
   mock.method(globalThis, 'fetch', async (url, { method = 'GET' } = {}) => {
     const endpoint = new URL(url);

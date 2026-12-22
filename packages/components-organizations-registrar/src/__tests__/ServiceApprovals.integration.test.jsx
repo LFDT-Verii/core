@@ -8,6 +8,7 @@ import {
   buildOrganization,
   createRegistrarAuth,
   mockRegistrarFetch,
+  organizationListResponse,
   registrarApi,
   renderRegistrarApp,
   servicesRoute,
@@ -52,7 +53,7 @@ const renderServices = (
   mock,
   {
     record = organization,
-    otherOrganizations = [],
+    loadOrganizations = (current) => [current],
     scope = superuserScope,
     change = () => Response.json({}),
     reload = () => Response.json(record),
@@ -61,7 +62,8 @@ const renderServices = (
   const update = mock.fn(change);
   const fetch = mockRegistrarFetch(mock, {
     [`GET /api/users/${userId}`]: () => Response.json({ id: userId, groupId: record.id }),
-    'GET /api/organizations/full': () => Response.json({ result: [record, ...otherOrganizations] }),
+    'GET /api/organizations/full': async () =>
+      organizationListResponse(await loadOrganizations(record)),
     [`GET /api${fullPath}`]: () => (update.mock.callCount() ? reload() : Response.json(record)),
     [`POST /api${approvalPath('activate')}`]: update,
     [`POST /api${approvalPath('deactivate')}`]: update,
@@ -297,6 +299,7 @@ describe('Credential agent warnings', () => {
   const longerAgent = buildService('#agent-10', agent.type);
   const primaryReference = `${organization.didDoc.id}${agent.id}`;
   const aliasReference = `${organization.didDoc.alsoKnownAs[0]}${agent.id}`;
+  const checking = 'Checking whether other organizations use this agent.';
   const singularWarning = '1 other organization uses this agent. Its services may stop working.';
   const pluralWarning = '2 other organizations use this agent. Their services may stop working.';
   const ownWarning = 'This organization’s other services use this agent and may stop working.';
@@ -310,6 +313,48 @@ describe('Credential agent warnings', () => {
   const aliasUser = referenceOrganization('Birch', [aliasReference]);
   const prefixUser = referenceOrganization('Cedar', [`${organization.didDoc.id}${longerAgent.id}`]);
   const ownApproved = [agent.id, inspector.id];
+
+  it('waits for the organization list before allowing a credential agent disapproval', async ({
+    mock,
+  }) => {
+    const { promise, resolve } = Promise.withResolvers();
+    const record = { ...organization, activatedServiceIds: [agent.id] };
+    const { user, requests } = renderServices(mock, { record, loadOrganizations: () => promise });
+
+    try {
+      const dialog = await openConfirmation(user, 'Disapprove');
+      expect(dialog.getByText(checking)).toBeVisible();
+      expect(dialog.getByRole('button', { name: 'Disapprove' })).toBeDisabled();
+    } finally {
+      await act(() => resolve([record, aliasUser]));
+    }
+
+    const dialog = within(screen.getByRole('dialog'));
+    expect(await dialog.findByText(singularWarning)).toBeVisible();
+    expect(dialog.queryByText(checking)).not.toBeInTheDocument();
+    await user.click(dialog.getByRole('button', { name: 'Disapprove' }));
+    await waitFor(() =>
+      expect(getWrites(requests)).toEqual([
+        {
+          url: `${registrarApi}${approvalPath('deactivate')}`,
+          method: 'POST',
+          body: { serviceIds: [agent.id] },
+        },
+      ]),
+    );
+  });
+
+  it('disapproves a non-agent service while the organization list is pending', async ({ mock }) => {
+    const { promise, resolve } = Promise.withResolvers();
+    const { user, requests } = renderServices(mock, { loadOrganizations: () => promise });
+
+    try {
+      await startSingleChange(user, 'Disapprove');
+      await waitFor(() => expect(getWrites(requests)).toHaveLength(1));
+    } finally {
+      await act(() => resolve([organization]));
+    }
+  });
 
   const cases = [
     ['two other organizations, one using an alias DID', [primaryUser, aliasUser], [pluralWarning]],
@@ -335,7 +380,7 @@ describe('Credential agent warnings', () => {
             services: [agent, longerAgent, inspector],
             activatedServiceIds,
           },
-          otherOrganizations,
+          loadOrganizations: (current) => [current, ...otherOrganizations],
         });
         await screen.findByRole('button', { name: /Alder Academy/ });
 
