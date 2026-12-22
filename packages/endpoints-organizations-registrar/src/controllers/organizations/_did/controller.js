@@ -32,7 +32,7 @@ const {
   initBuildOrganizationModificationsOnServiceChange,
   runAllOrgChecks,
   OrganizationErrorMessages,
-  softDeleteOrganization,
+  initSoftDeleteOrganization,
   OrganizationServiceErrorMessages,
   RegistrarScopes,
   initProvisionAuth0ClientGrants,
@@ -51,6 +51,7 @@ const organizationController = async (fastify) => {
   const auth0Provisioner = await initAuth0Provisioner(fastify.config);
   const provisionAuth0ClientGrants =
     initProvisionAuth0ClientGrants(auth0Provisioner);
+  const softDeleteOrganization = initSoftDeleteOrganization(auth0Provisioner);
 
   const buildOrganizationModificationsOnServiceChange =
     initBuildOrganizationModificationsOnServiceChange(fastify);
