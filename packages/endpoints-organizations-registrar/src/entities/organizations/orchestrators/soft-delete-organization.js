@@ -1,34 +1,99 @@
-const softDeleteOrganization = async (organization, { repos }) => {
-  const did = organization.didDoc.id;
-  const now = new Date();
+const { filter } = require('lodash/fp');
+const { removeMonitor } = require('../../monitors');
+const {
+  NodeServiceCategories,
+} = require('../../organization-services/domains');
 
-  // hide the organization first: every organization finder excludes deleted
-  // records, so a failure in the group cleanup below leaves nothing visible
-  const deletedOrganization = await repos.organizations.update(
-    organization._id,
-    { deletedAt: now },
-  );
+const initSoftDeleteOrganization =
+  ({ removeAuth0Client }) =>
+  async (organization, context) => {
+    const { repos } = context;
+    const did = organization.didDoc.id;
+    const now = new Date();
 
-  await repos.groups
-    .collection()
-    .updateMany(
-      { dids: did },
-      { $pull: { dids: did }, $set: { updatedAt: now } },
+    // hide the organization first: every organization finder excludes deleted
+    // records, so a failure in the cleanup below leaves nothing visible
+    const { authClients, services } = await repos.organizations.update(
+      organization._id,
+      { deletedAt: now },
+      { authClients: 1, services: 1 },
     );
 
-  // the group provisioned for the organization itself is keyed by its did;
-  // once it holds no other dids and no client admins, remove it so a retried
-  // registration can create it again instead of inserting a duplicate
-  await repos.groups.collection().deleteMany({
-    groupId: did,
-    dids: { $size: 0 },
-    $or: [
-      { clientAdminIds: { $exists: false } },
-      { clientAdminIds: { $size: 0 } },
-    ],
-  });
+    await repos.groups
+      .collection()
+      .updateMany(
+        { dids: did },
+        { $pull: { dids: did }, $set: { updatedAt: now } },
+      );
 
-  return deletedOrganization;
+    // the group provisioned for the organization itself is keyed by its did;
+    // once it holds no other dids and no client admins, remove it so a retried
+    // registration can create it again instead of inserting a duplicate
+    await repos.groups.collection().deleteMany({
+      groupId: did,
+      dids: { $size: 0 },
+      $or: [
+        { clientAdminIds: { $exists: false } },
+        { clientAdminIds: { $size: 0 } },
+      ],
+    });
+
+    for (const authClient of authClients ?? []) {
+      // eslint-disable-next-line no-await-in-loop
+      await removeAuthClient(
+        { organization, authClient, removeAuth0Client },
+        context,
+      );
+    }
+
+    const nodeServices = filter(
+      ({ type }) => NodeServiceCategories.includes(type),
+      services,
+    );
+    // removeMonitor matches by substring, so parallel calls for "#cao-1" and
+    // "#cao-10" would delete the same monitor twice
+    for (const service of nodeServices) {
+      // eslint-disable-next-line no-await-in-loop
+      await removeServiceMonitor(did, service.id, context);
+    }
+  };
+
+const removeAuthClient = async (
+  { organization, authClient, removeAuth0Client },
+  context,
+) => {
+  const { repos, log, sendError } = context;
+  const { clientId, serviceId } = authClient;
+
+  try {
+    await removeAuth0Client(authClient);
+  } catch (error) {
+    const message = 'Failed to remove organization Auth0 client';
+    const messageContext = { did: organization.didDoc.id, clientId, serviceId };
+    log.error({ err: error, ...messageContext }, message);
+    sendError(error, { ...messageContext, message });
+    return;
+  }
+
+  // repos.organizations.update can't find the organization once it is deleted
+  await repos.organizations
+    .collection()
+    .updateOne(
+      { _id: organization._id },
+      { $pull: { authClients: { clientId } } },
+    );
 };
 
-module.exports = { softDeleteOrganization };
+const removeServiceMonitor = async (did, serviceId, context) => {
+  const { log, sendError } = context;
+  try {
+    await removeMonitor({ orgId: did, serviceId }, context);
+  } catch (error) {
+    const message = 'Failed to remove organization service monitor';
+    const messageContext = { did, serviceId };
+    log.error({ err: error, ...messageContext }, message);
+    sendError(error, { ...messageContext, message });
+  }
+};
+
+module.exports = { initSoftDeleteOrganization };

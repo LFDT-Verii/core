@@ -32,7 +32,7 @@ const {
 } = require('./build-non-custodied-organization');
 const { initProvisionGroup } = require('./init-provision-group');
 const { addPrimaryPermissions } = require('./add-primary-permissions');
-const { softDeleteOrganization } = require('./soft-delete-organization');
+const { initSoftDeleteOrganization } = require('./soft-delete-organization');
 const {
   getServiceConsentType,
 } = require('../../organization-services/domains/get-service-consent-type');
@@ -44,6 +44,7 @@ const initCreateOrganization = async (fastify) => {
   const provisionGroup = await initProvisionGroup(fastify);
   const auth0Provisioner = await initAuth0Provisioner(fastify.config);
   const provisionAuth0Clients = initProvisionAuth0Clients(auth0Provisioner);
+  const softDeleteOrganization = initSoftDeleteOrganization(auth0Provisioner);
 
   const provisionOrganization = async (
     { organization, invitation, newKeys, newKeyPairs, caoServiceRefs },
@@ -234,13 +235,19 @@ const initCreateOrganization = async (fastify) => {
         context,
       );
     } catch (error) {
-      await softDeleteFailedOrganization(organization, error, context);
+      await softDeleteFailedOrganization(
+        { organization, error, softDeleteOrganization },
+        context,
+      );
       throw error;
     }
   };
 };
 
-const softDeleteFailedOrganization = async (organization, error, context) => {
+const softDeleteFailedOrganization = async (
+  { organization, error, softDeleteOrganization },
+  context,
+) => {
   const { log } = context;
   const logContext = {
     organizationId: organization._id,
