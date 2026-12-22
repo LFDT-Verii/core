@@ -93,6 +93,11 @@ const OrganizationsList = ({ organizations }) => {
       })),
     [organizations],
   );
+
+  if (!organizations.length) {
+    return <EmptyRegistry />;
+  }
+
   const matchingRows = rows.filter((row) => filter.matches(row) && isNameMatch(row, search));
   const firstRow = page * ROWS_PER_PAGE;
 
@@ -163,6 +168,24 @@ const OrganizationsList = ({ organizations }) => {
 OrganizationsList.propTypes = {
   // eslint-disable-next-line react/forbid-prop-types
   organizations: PropTypes.array.isRequired,
+};
+
+const EmptyRegistry = () => {
+  const redirect = useRedirect();
+
+  return (
+    <Stack alignItems="center" gap={3} sx={{ py: 6 }}>
+      <Typography>There are no organizations yet.</Typography>
+      <Button
+        variant="contained"
+        color="secondary"
+        disableElevation
+        onClick={() => redirect('create', 'organizations')}
+      >
+        Add organization
+      </Button>
+    </Stack>
+  );
 };
 
 const isNameMatch = ({ profile }, search) =>

@@ -18,7 +18,7 @@ import { Typography } from '@mui/material';
 import PropTypes from 'prop-types';
 import { isCredentialAgent, splitServicesByApproval } from '@/utils/organizationServices.js';
 
-const AgentWarnings = ({ services, organization, organizations = [] }) => {
+const AgentWarnings = ({ services, organization, organizations = [], isChecking }) => {
   // Services may reference an agent by any of its organization's DIDs.
   const dids = [organization.didDoc.id, ...(organization.didDoc.alsoKnownAs ?? [])];
   const agentUrls = services
@@ -35,6 +35,9 @@ const AgentWarnings = ({ services, organization, organizations = [] }) => {
 
   return (
     <>
+      {isChecking && (
+        <Typography role="status">Checking whether other organizations use this agent.</Typography>
+      )}
       {dependentOrganizations.length > 0 && (
         <Typography sx={sx.warning}>
           {getOrganizationsWarning(dependentOrganizations.length)}
@@ -73,6 +76,7 @@ AgentWarnings.propTypes = {
   organization: PropTypes.object.isRequired,
   // eslint-disable-next-line react/forbid-prop-types
   organizations: PropTypes.array,
+  isChecking: PropTypes.bool.isRequired,
 };
 
 export default AgentWarnings;

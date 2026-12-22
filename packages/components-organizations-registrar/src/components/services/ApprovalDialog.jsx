@@ -16,7 +16,11 @@
 
 import { Box, Button, Stack, Typography } from '@mui/material';
 import PropTypes from 'prop-types';
-import { formatServiceCount, getServiceTitle } from '@/utils/organizationServices.js';
+import {
+  formatServiceCount,
+  getServiceTitle,
+  isCredentialAgent,
+} from '@/utils/organizationServices.js';
 import Popup from '../common/Popup.jsx';
 import AgentWarnings from './AgentWarnings.jsx';
 
@@ -31,6 +35,7 @@ const ApprovalDialog = ({
   const verb = isApproving ? 'Approve' : 'Disapprove';
   const isSingle = services.length === 1;
   const count = formatServiceCount(services.length);
+  const isChecking = isCheckingAgentUse(isApproving, services, organizations);
 
   return (
     <Popup title={`${verb} ${isSingle ? 'this service' : count}?`} onClose={onClose} isOpen>
@@ -50,6 +55,7 @@ const ApprovalDialog = ({
             services={services}
             organization={organization}
             organizations={organizations}
+            isChecking={isChecking}
           />
         )}
         {getConsequences(isApproving, isSingle).map((text) => (
@@ -64,6 +70,7 @@ const ApprovalDialog = ({
           variant="contained"
           color={isApproving ? 'secondary' : 'primary'}
           disableElevation
+          disabled={isChecking}
           onClick={onConfirm}
         >
           {isSingle ? verb : `${verb} ${count}`}
@@ -72,6 +79,9 @@ const ApprovalDialog = ({
     </Popup>
   );
 };
+
+const isCheckingAgentUse = (isApproving, services, organizations) =>
+  !isApproving && !organizations && services.some(isCredentialAgent);
 
 const getConsequences = (isApproving, isSingle) => {
   if (isApproving) {
