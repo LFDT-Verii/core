@@ -620,6 +620,20 @@ describe('swagger documents', () => {
     ).toMatchObject(idFilters);
   });
 
+  it('documents the DID query filter on operator tenants', () => {
+    const { parameters } =
+      documents.operator.paths['/operator/tenants/get'].get;
+
+    expect(find({ name: 'did', in: 'query' }, parameters)).toMatchObject({
+      schema: {
+        anyOf: [
+          { type: 'string' },
+          { type: 'array', items: { type: 'string' } },
+        ],
+      },
+    });
+  });
+
   it('documents the item errors in the credentials/create-many 400 response only', () => {
     const getBadRequestSchema = (path) => {
       const { schema } =

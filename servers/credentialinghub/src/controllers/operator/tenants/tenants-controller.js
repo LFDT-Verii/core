@@ -33,6 +33,9 @@ const {
 } = require('./schemas');
 
 const OBJECT_ID_PATTERN = '^[0-9a-fA-F]{24}$';
+const stringOrStringArraySchema = {
+  anyOf: [{ type: 'string' }, { type: 'array', items: { type: 'string' } }],
+};
 
 module.exports = async (fastify) => {
   fastify
@@ -108,17 +111,8 @@ module.exports = async (fastify) => {
           query: {
             type: 'object',
             properties: {
-              tenantId: {
-                anyOf: [
-                  { type: 'string' },
-                  {
-                    type: 'array',
-                    items: {
-                      type: 'string',
-                    },
-                  },
-                ],
-              },
+              tenantId: stringOrStringArraySchema,
+              did: stringOrStringArraySchema,
             },
           },
           response: {
@@ -140,8 +134,9 @@ module.exports = async (fastify) => {
         }),
       },
       async (req) => {
+        const { tenantId, did } = req.query;
         const tenants = await findTenants(
-          coerceArray(req.query?.tenantId),
+          { tenantIds: coerceArray(tenantId), dids: coerceArray(did) },
           req,
         );
         return { tenants };
