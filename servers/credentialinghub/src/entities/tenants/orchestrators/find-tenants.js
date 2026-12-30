@@ -16,8 +16,11 @@
  */
 const { scopeTenantFilter } = require('../domain/operator-tenant-scope');
 
-const findTenants = (tenantIds, context) => {
-  const identifierFilter = tenantIds == null ? {} : { _id: { $in: tenantIds } };
+const findTenants = ({ tenantIds, dids }, context) => {
+  const identifierFilter = {
+    ...(tenantIds == null ? {} : { _id: { $in: tenantIds } }),
+    ...(dids == null ? {} : { did: { $in: dids } }),
+  };
   const filter = scopeTenantFilter(identifierFilter, context);
   return context.repos.tenants.find({ filter });
 };

@@ -119,6 +119,17 @@ module.exports = async (fastify) => {
                   },
                 ],
               },
+              did: {
+                anyOf: [
+                  { type: 'string' },
+                  {
+                    type: 'array',
+                    items: {
+                      type: 'string',
+                    },
+                  },
+                ],
+              },
             },
           },
           response: {
@@ -140,8 +151,9 @@ module.exports = async (fastify) => {
         }),
       },
       async (req) => {
+        const { tenantId, did } = req.query;
         const tenants = await findTenants(
-          coerceArray(req.query?.tenantId),
+          { tenantIds: coerceArray(tenantId), dids: coerceArray(did) },
           req,
         );
         return { tenants };
