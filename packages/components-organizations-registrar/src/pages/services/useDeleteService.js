@@ -41,7 +41,7 @@ const useDeleteService = (refetch) => {
     setIsDeletingService(true);
     try {
       await deleteOne(dataResources.SERVICES, {
-        id: serviceToDelete.id,
+        id: serviceToDelete,
         previousData: {
           organizationId: did,
         },

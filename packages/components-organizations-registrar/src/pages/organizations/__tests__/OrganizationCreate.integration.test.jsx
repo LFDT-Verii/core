@@ -1,5 +1,6 @@
 import { before, beforeEach, describe, it, mock } from 'node:test';
 import { expect } from 'expect';
+import { buildToken } from '@/utils/auth/__tests__/TestAuthProvider.jsx';
 import * as matchers from '@testing-library/jest-dom/matchers';
 import React, { useEffect } from 'react';
 import PropTypes from 'prop-types';
@@ -88,11 +89,6 @@ const theme = createTheme({
     },
   },
 });
-
-const buildToken = (payload) => {
-  const encode = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
-  return `${encode({ alg: 'RS256', typ: 'JWT' })}.${encode(payload)}.signature`;
-};
 
 const MockOrganizationButton = ({ setInitialRecord }) => (
   <button

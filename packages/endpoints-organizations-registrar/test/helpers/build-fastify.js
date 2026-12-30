@@ -14,13 +14,13 @@ const { createConfig } = require('../../src/config/config');
 
 const mongoConnection = buildMongoConnection('test-organization-registrar');
 
+const buildConfig = () => ({
+  ...createConfig(require('../../package.json')),
+  mongoConnection,
+  defaultOAuthUser: testRegistrarSuperUser,
+});
+
 module.exports = (initializer = identity) =>
-  flow(
-    createTestServer,
-    initServer,
-    initializer,
-  )({
-    ...createConfig(require('../../package.json')),
-    mongoConnection,
-    defaultOAuthUser: testRegistrarSuperUser,
-  });
+  flow(createTestServer, initServer, initializer)(buildConfig());
+
+module.exports.buildConfig = buildConfig;

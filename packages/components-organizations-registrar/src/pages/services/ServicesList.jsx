@@ -25,22 +25,32 @@ import { omit } from 'lodash-es';
 
 import ListItem from '@/components/common/ListItem.jsx';
 import Loading from '@/components/Loading.jsx';
+import ApprovalDialog from '@/components/services/ApprovalDialog.jsx';
+import ApprovalsPanel from '@/components/services/ApprovalsPanel.jsx';
+import ServiceApproval from '@/components/services/ServiceApproval.jsx';
 import ServicesEdit from '@/components/services/ServicesEdit.jsx';
 import ServicesDelete from '@/components/services/ServicesDelete.jsx';
 import useSelectedOrganization from '@/state/selectedOrganizationState.js';
 import { dataResources } from '@/utils/remoteDataProvider.js';
 import useParticipantAgreementState from '@/state/participantAgreementState.js';
 import ServiceCreateForm from './ServiceCreateForm.jsx';
-import { serviceTypeTitlesMap } from '../../utils/serviceTypes.js';
+import { formatServiceCount, getServiceTitle } from '../../utils/organizationServices.js';
 import { buildServiceContent } from './utils/buildServiceContent.js';
 import useDeleteService from './useDeleteService.js';
+import useServiceApprovals from './useServiceApprovals.js';
 
 const SAVE_ERROR_MESSAGE =
   'We were unable to update your service with the details provided.  Please check to ensure you have provided valid information and then try again.';
 
-const getAmountTitle = (total) => `${total} active service${total > 1 ? 's' : ''}`;
+// Service IDs repeat across organizations, and another tab can change the selected one.
+// The key drops any open dialog or running call, so it can't apply to the wrong organization.
+const ServicesList = (props) => {
+  const [did] = useSelectedOrganization();
+  return <OrganizationServicesList {...props} key={did} did={did} />;
+};
 
-const ServicesList = ({
+const OrganizationServicesList = ({
+  did,
   // override props, defaulting to your internal components
   EditComponent = ServicesEdit,
   CreateComponent = ServiceCreateForm,
@@ -50,8 +60,6 @@ const ServicesList = ({
 }) => {
   const [params, setParams] = useSearchParams();
   const currentlyEditableServiceId = params.get('id');
-  const [did] = useSelectedOrganization();
-
   const [, setParticipantAgreementApproved] = useParticipantAgreementState();
 
   const {
@@ -63,6 +71,7 @@ const ServicesList = ({
 
   const { handleServiceDeleteConfirm, isDeletingService, serviceToDelete, setServiceToDelete } =
     useDeleteService(refetchOrganizationServices);
+  const approvals = useServiceApprovals(did, refetchOrganizationServices);
 
   const services = useMemo(() => data?.services || [], [data?.services]);
   const servicesActivated = useMemo(
@@ -90,16 +99,6 @@ const ServicesList = ({
       refetchOrganizationServices();
     },
   });
-
-  const serviceTitle = (service) => {
-    if (service.type === 'VlcContactIssuer_v1') {
-      if (service.credentialTypes?.includes('EmailV1.0')) {
-        return 'Primary Source Email Issuer (eg. Email Service Provider)';
-      }
-      return 'Primary Source Phone Issuer (eg. Telco)';
-    }
-    return serviceTypeTitlesMap[service.type] || service.type;
-  };
 
   // eslint-disable-next-line consistent-return
   const onSave = async (payload) => {
@@ -140,7 +139,7 @@ const ServicesList = ({
     [setServiceToDelete],
   );
 
-  const isLoadingVisible = isLoading || isFetching;
+  const isLoadingVisible = isLoading || (isFetching && !approvals.isBusy);
 
   const redirect = useRedirect();
   const handleCloseEdit = () => {
@@ -156,18 +155,30 @@ const ServicesList = ({
           Issuing, Verifying, Operating a Credential Agent and/or operating a Node.
         </Typography>
       </Box>
+      {approvals.isSuperuser && !isLoadingVisible && data && (
+        <ApprovalsPanel
+          organization={data}
+          isBusy={approvals.isBusy}
+          onApproveAll={approvals.askToApprove}
+          onDisapproveAll={approvals.askToDisapprove}
+        />
+      )}
       <Stack
         sx={{ mb: 2 }}
         flexDirection="row"
         justifyContent="space-between"
         alignItems="flex-end"
       >
-        <Button variant="outlined" onClick={() => redirect('create', 'services')}>
+        <Button
+          variant="outlined"
+          disabled={approvals.isBusy}
+          onClick={() => redirect('create', 'services')}
+        >
           Add service +
         </Button>
-        {!!totalActivatedServices && (
+        {!approvals.isSuperuser && !!totalActivatedServices && (
           <Typography color="secondary.light" sx={{ fontSize: 14 }}>
-            {getAmountTitle(totalActivatedServices)}
+            {`${formatServiceCount(totalActivatedServices)} approved`}
           </Typography>
         )}
       </Stack>
@@ -178,14 +189,15 @@ const ServicesList = ({
           <ListItem
             key={service.id}
             id={service.id}
-            title={serviceTitle(service)}
+            title={getServiceTitle(service)}
             status={
               service.activated
-                ? { title: 'ACTIVATED', color: 'primary.success' }
-                : { title: 'INACTIVE', color: 'primary.main' }
+                ? { title: 'APPROVED', color: 'primary.success' }
+                : { title: 'NOT APPROVED', color: 'primary.main' }
             }
             showActions
             actions={[editAction, deleteAction]}
+            actionsDisabled={approvals.isBusy}
             content={[
               [
                 { name: 'service id', value: service.id, isLink: false },
@@ -209,8 +221,28 @@ const ServicesList = ({
                   : []),
               ],
             ]}
+            footer={
+              approvals.isSuperuser && (
+                <ServiceApproval
+                  service={service}
+                  isBusy={approvals.isBusy}
+                  {...approvals.getCallState(service)}
+                  onApprove={() => approvals.approve(service)}
+                  onDisapprove={() => approvals.askToDisapprove([service])}
+                />
+              )
+            }
           />
         ))}
+      {approvals.confirmation && (
+        <ApprovalDialog
+          {...approvals.confirmation}
+          organization={data}
+          organizations={approvals.organizations}
+          onClose={approvals.cancel}
+          onConfirm={approvals.confirm}
+        />
+      )}
       <EditComponent
         onClose={handleCloseEdit}
         onSave={onSave}
@@ -227,7 +259,8 @@ const ServicesList = ({
   );
 };
 // eslint-disable-next-line better-mutation/no-mutation
-ServicesList.propTypes = {
+OrganizationServicesList.propTypes = {
+  did: PropTypes.string.isRequired,
   EditComponent: PropTypes.elementType,
   CreateComponent: PropTypes.elementType,
   DeleteComponent: PropTypes.elementType,

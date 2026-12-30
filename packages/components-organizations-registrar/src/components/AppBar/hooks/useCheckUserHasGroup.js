@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useGetOne, useRedirect } from 'react-admin';
 import { useAuth } from '@/utils/auth/AuthContext.js';
+import useIsSuperuser from '@/utils/auth/useIsSuperuser.js';
 import { dataResources } from '@/utils/remoteDataProvider.js';
 import useSelectedOrganization from '@/state/selectedOrganizationState.js';
 
 export const useCheckUserHasGroup = () => {
   const { user, getAccessTokenWithPopup } = useAuth();
+  const isSuperuser = useIsSuperuser();
   const redirect = useRedirect();
   const [, setDid] = useSelectedOrganization();
   const {
@@ -15,6 +17,7 @@ export const useCheckUserHasGroup = () => {
   } = useGetOne(dataResources.USERS, {
     id: user.sub,
   });
+  const userHasGroup = !!userData?.groupId;
   const [isLoading, setIsLoading] = useState(false);
   const [hasOrganisations, setHasOrganisations] = useState(false);
 
@@ -22,8 +25,7 @@ export const useCheckUserHasGroup = () => {
     const checkUserGroup = async () => {
       setIsLoading(true);
       try {
-        const userHasGroup = !!userData?.groupId;
-        if (userHasGroup) {
+        if (userHasGroup || isSuperuser) {
           setHasOrganisations(true);
           return;
         }
@@ -41,7 +43,7 @@ export const useCheckUserHasGroup = () => {
         setIsLoading(false);
       }
     };
-    if (!isUserDataLoading && (userData || isError)) {
+    if (isSuperuser !== undefined && !isUserDataLoading && (userData || isError)) {
       checkUserGroup();
     }
   }, [
@@ -49,10 +51,11 @@ export const useCheckUserHasGroup = () => {
     redirect,
     setDid,
     setIsLoading,
-    userData?.groupId,
+    userHasGroup,
     isUserDataLoading,
     userData,
     isError,
+    isSuperuser,
   ]);
 
   return {

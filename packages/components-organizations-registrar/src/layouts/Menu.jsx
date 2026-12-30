@@ -17,8 +17,9 @@
 import { useEffect } from 'react';
 import { Menu as RaMenu, useStore } from 'react-admin';
 import Box from '@mui/material/Box';
-import { useMediaQuery } from '@mui/material';
+import { Divider, useMediaQuery } from '@mui/material';
 import ArrowRightIcon from '@mui/icons-material/ArrowRight';
+import useIsSuperuser from '../utils/auth/useIsSuperuser.js';
 import { useIsHideSidebar } from '../utils/index.jsx';
 
 const sxStyles = {
@@ -44,6 +45,15 @@ const sxStyles = {
     lineHeight: '19.6px',
     whiteSpace: 'break-spaces',
 
+    // react-admin sets noWrap on the label.
+    '& .MuiTypography-root': {
+      whiteSpace: 'inherit',
+    },
+    // At the default 40px, "ORGANIZATIONS" doesn't fit on a line.
+    '& .RaMenuItemLink-icon': {
+      minWidth: 24,
+    },
+
     '&.RaMenuItemLink-active': {
       color: 'primary.main',
       '& svg': {
@@ -55,6 +65,7 @@ const sxStyles = {
 
 const Menu = () => {
   const isMenuHidden = useIsHideSidebar();
+  const isSuperuser = useIsSuperuser();
   const isSmall = useMediaQuery((theme) => theme.breakpoints.down('sm'));
   const [isMenuOpen, setIsMenuOpen] = useStore('sidebar.open');
 
@@ -71,6 +82,16 @@ const Menu = () => {
   return (
     <Box sx={sxStyles.menu}>
       <RaMenu>
+        {isSuperuser && (
+          <RaMenu.Item
+            to="/all-organizations"
+            primaryText="All organizations"
+            state={{ _scrollToTop: true }}
+            leftIcon={<ArrowRightIcon />}
+            sx={sxStyles.menuItem}
+          />
+        )}
+        {isSuperuser && <Divider sx={{ mx: '8px', my: '4px' }} />}
         <RaMenu.Item
           to="/organizations"
           primaryText="Organization profile"

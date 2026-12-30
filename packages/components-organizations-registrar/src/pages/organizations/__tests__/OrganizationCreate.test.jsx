@@ -1,5 +1,6 @@
 import { before, describe, it, mock } from 'node:test';
 import { expect } from 'expect';
+import { buildToken } from '@/utils/auth/__tests__/TestAuthProvider.jsx';
 import * as matchers from '@testing-library/jest-dom/matchers';
 import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
@@ -17,11 +18,6 @@ const theme = createTheme({
     grey2: '#9aa4b2',
   },
 });
-
-const buildToken = (payload) => {
-  const encode = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
-  return `${encode({ alg: 'RS256', typ: 'JWT' })}.${encode(payload)}.signature`;
-};
 
 const EXPECTED_KEYS_DIALOG_TITLE = 'Your organization is now registered on Velocity Network™.';
 

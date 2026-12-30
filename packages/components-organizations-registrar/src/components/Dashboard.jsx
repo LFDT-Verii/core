@@ -14,21 +14,28 @@
  * limitations under the License.
  */
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRedirect } from 'react-admin';
 import useSelectedOrganization from '../state/selectedOrganizationState.js';
+import useIsSuperuser from '../utils/auth/useIsSuperuser.js';
 import Loading from './Loading.jsx';
 
 const Dashboard = () => {
   const redirect = useRedirect();
   const [did] = useSelectedOrganization();
+  // The app bar selects an organization by itself once its list loads.
+  const [arrivedWithSelection] = useState(Boolean(did));
+  const isSuperuser = useIsSuperuser();
 
   useEffect(() => {
-    if (!did) {
-      return;
+    if (arrivedWithSelection || isSuperuser === false) {
+      if (did) {
+        redirect('show', 'organizations', did);
+      }
+    } else if (isSuperuser) {
+      redirect('/all-organizations');
     }
-    redirect('show', 'organizations', did);
-  }, [did, redirect]);
+  }, [arrivedWithSelection, did, isSuperuser, redirect]);
 
   return <Loading sx={{ pt: '60px' }} />;
 };

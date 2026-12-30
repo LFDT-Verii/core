@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Box, Button, Divider, Paper, Stack, Typography, Grid } from '@mui/material';
 import PropTypes from 'prop-types';
 import EditIcon from '@mui/icons-material/Edit';
@@ -38,7 +38,9 @@ import useCountryCodes from '@/utils/countryCodes.js';
 import useSelectedOrganization from '@/state/selectedOrganizationState.js';
 import { AuthoritiesList, Authorities, authorityOptions } from '@/constants/messageCodes.js';
 import DataItem from '@/components/common/DataItem.jsx';
+import DeleteOrganization from '@/components/organizations/DeleteOrganization.jsx';
 import { useAuth } from '@/utils/auth/AuthContext.js';
+import useIsSuperuser from '@/utils/auth/useIsSuperuser.js';
 
 // eslint-disable-next-line complexity
 const OrganizationShow = () => {
@@ -46,7 +48,13 @@ const OrganizationShow = () => {
   const { id } = useParams();
   const { getCountryNameByCode } = useCountryCodes();
   const redirect = useRedirect();
-  const { data: record, isLoading } = useGetOne(
+  const isSuperuser = useIsSuperuser();
+  const [isDeleting, setIsDeleting] = useState(false);
+  const {
+    data: record,
+    isLoading,
+    refetch,
+  } = useGetOne(
     'organizations',
     { id },
     {
@@ -60,10 +68,11 @@ const OrganizationShow = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (id !== savedDid) {
+    // Deleting clears the selection, and the app bar then selects another organization.
+    if (savedDid && !isDeleting && id !== savedDid) {
       navigate(`/organizations/${savedDid}/show`, { replace: true });
     }
-  }, [id, savedDid, navigate]);
+  }, [id, savedDid, isDeleting, navigate]);
 
   const { getAccessToken } = useAuth();
   const [token, setToken] = React.useState('');
@@ -279,6 +288,16 @@ const OrganizationShow = () => {
           {isCopied ? 'COPIED' : 'COPY'}
         </Button>
       </Paper>
+      {isSuperuser && (
+        // Another tab can change the organization. The key closes an open dialog, so it can't delete the wrong one.
+        <DeleteOrganization
+          key={id}
+          organization={record}
+          isDeleting={isDeleting}
+          setIsDeleting={setIsDeleting}
+          refetchOrganization={refetch}
+        />
+      )}
     </Box>
   );
 };

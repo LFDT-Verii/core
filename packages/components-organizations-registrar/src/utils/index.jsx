@@ -85,6 +85,8 @@ export const formatWebSiteUrl = (value) => {
   return value;
 };
 
+export const getHost = (website) => website?.replace(/^https?:\/\/([^/]+).*$/, '$1');
+
 export const formatRegistrationNumbers = (registrationNumbers = []) => {
   return registrationNumbers
     .filter((item) => !!item.number)
