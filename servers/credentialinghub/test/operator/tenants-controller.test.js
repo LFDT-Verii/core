@@ -1572,11 +1572,13 @@ describe('Tenants management test suite', () => {
 
   describe('Get tenants tests', () => {
     const getUrl = '/operator/tenants/get';
+    const didA = 'did:example:a';
+    const didB = 'did:example:b';
     let tenants;
     beforeEach(async () => {
       tenants = await Promise.all([
-        persistTenant(),
-        persistTenant(),
+        persistTenant({ did: didA }),
+        persistTenant({ did: didB }),
         persistTenant(),
       ]);
     });
@@ -1619,6 +1621,44 @@ describe('Tenants management test suite', () => {
       expect(response.json).toEqual({
         tenants: [expectedTenant(tenants[1])],
         requestId: expect.any(String),
+      });
+    });
+
+    const didCases = [
+      ['one DID', `did=${didA}`, [didA]],
+      ['repeated DIDs', `did=${didA}&did=${didB}`, [didA, didB]],
+      ['an unknown DID', 'did=did:example:unknown', []],
+    ];
+
+    didCases.forEach(([description, query, expectedDids]) => {
+      it(`filters tenants by ${description}`, async () => {
+        const response = await fastify.injectJson({
+          method: 'GET',
+          url: `${getUrl}?${query}`,
+        });
+
+        expect({
+          statusCode: response.statusCode,
+          dids: response.json.tenants?.map(({ did }) => did).sort(),
+        }).toEqual({ statusCode: 200, dids: expectedDids });
+      });
+    });
+
+    it('requires tenants to match both DID and tenant ID filters', async () => {
+      const [firstTenant, secondTenant, thirdTenant] = tenants;
+      const query = [
+        `did=${firstTenant.did}&did=${thirdTenant.did}`,
+        `tenantId=${firstTenant._id}&tenantId=${secondTenant._id}`,
+      ].join('&');
+
+      const response = await fastify.injectJson({
+        method: 'GET',
+        url: `${getUrl}?${query}`,
+      });
+
+      expect(response).toMatchObject({
+        statusCode: 200,
+        json: { tenants: [expectedTenant(firstTenant)] },
       });
     });
 
@@ -2082,19 +2122,26 @@ describe('CAO-isolated tenant management', () => {
     );
   });
 
-  it("filters explicit tenant IDs to the authenticated CAO's tenants", async () => {
-    const [ownTenant, foreignTenant] = await Promise.all([
-      persistTenant({ caoDid: OPERATOR_CAO_DID }),
-      persistTenant({ caoDid: OTHER_CAO_DID }),
-    ]);
+  [
+    ['tenantId', '_id'],
+    ['did', 'did'],
+  ].forEach(([parameter, field]) => {
+    it(`scopes the ${parameter} filter to the authenticated CAO`, async () => {
+      const [ownTenant, foreignTenant] = await Promise.all([
+        persistTenant({ caoDid: OPERATOR_CAO_DID }),
+        persistTenant({ caoDid: OTHER_CAO_DID }),
+        persistTenant({ caoDid: OPERATOR_CAO_DID }),
+      ]);
+      const query = `${parameter}=${ownTenant[field]}&${parameter}=${foreignTenant[field]}`;
 
-    const response = await fastify.injectJson({
-      method: 'GET',
-      url: `/operator/tenants/get?tenantId=${ownTenant._id}&tenantId=${foreignTenant._id}`,
+      const response = await fastify.injectJson({
+        method: 'GET',
+        url: `/operator/tenants/get?${query}`,
+      });
+
+      expect(response.statusCode).toEqual(200);
+      expect(map('id', response.json.tenants)).toEqual([ownTenant._id]);
     });
-
-    expect(response.statusCode).toEqual(200);
-    expect(map('id', response.json.tenants)).toEqual([ownTenant._id]);
   });
 
   it('deletes a tenant owned by the authenticated CAO and its keys', async () => {
