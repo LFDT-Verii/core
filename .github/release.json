@@ -2,6 +2,6 @@
   "kind": "verii-release",
   "bump": "patch",
   "groups": {
-    "platform": "1.4.3"
+    "credentialinghub": "2.3.2"
   }
 }
